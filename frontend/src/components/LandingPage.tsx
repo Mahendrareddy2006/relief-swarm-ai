@@ -7,6 +7,7 @@ import {
   MagneticWrap,
   Reveal,
   ScrollParallax,
+  ScrollProgressBar,
   ScrubbedHeading,
   SlideIn,
   SlotRollText,
@@ -211,6 +212,7 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
 
   return (
     <div className="min-h-screen bg-[#f5f5f5] text-[#0d0d0c] selection:bg-[#0d0d0c] selection:text-white">
+      <ScrollProgressBar dark={!scrolledPastHero} />
       {/* Eloqwnt-style adaptive floating header with scroll-triggered morph */}
       <header className="fixed inset-x-0 top-0 z-40 mix-blend-difference text-white">
         <div className="elq-container flex h-20 items-center justify-between">

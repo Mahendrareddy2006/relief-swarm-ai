@@ -21,7 +21,13 @@ import {
 import { getStoredToken, setStoredToken, swarmApi } from "./api/client";
 import { AuthModal } from "./components/AuthModal";
 import { LandingPage } from "./components/LandingPage";
-import { ArrowSwap, MagneticWrap, SlotRollText } from "./components/MotionPrimitives";
+import {
+  ArrowSwap,
+  MagneticWrap,
+  ScrollProgressBar,
+  SlideIn,
+  SlotRollText,
+} from "./components/MotionPrimitives";
 import { extractOperatorProfile, ProfileModal } from "./components/ProfileModal";
 import { SupabaseAuthModal } from "./components/SupabaseAuthModal";
 import { TacticalMap } from "./components/TacticalMap";
@@ -358,7 +364,8 @@ export default function App() {
   const operatorProfile = extractOperatorProfile(supabaseSession.user);
 
   return (
-    <div className="min-h-screen bg-[#f5f5f5] text-[#0d0d0c] transition-opacity duration-300">
+    <div className="min-h-screen overflow-x-clip bg-[#f5f5f5] text-[#0d0d0c] transition-opacity duration-300">
+      <ScrollProgressBar />
       <header className="sticky top-0 z-30 border-b border-[#0d0d0c]/10 bg-[#f5f5f5]/90 backdrop-blur-md">
         <div className="elq-container flex flex-wrap items-center justify-between gap-4 py-4">
           <div className="flex items-center gap-3">
@@ -461,69 +468,73 @@ export default function App() {
 
       <main className="elq-container py-8 sm:py-10">
         {/* Operator Profile Summary Card in Dashboard */}
-        <section
-          aria-label="Operator Profile"
-          className="elq-card mb-6 flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6"
-        >
-          <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0d0d0c] text-sm font-medium text-white">
-              {operatorProfile.initials}
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg font-medium tracking-[-0.02em] text-[#0d0d0c]">
-                  {operatorProfile.fullName}
-                </h2>
-                <span className="rounded-full bg-[#f5f5f5] px-2.5 py-0.5 text-xs font-medium text-[#0d0d0c]">
-                  {operatorProfile.operatorRole}
-                </span>
-              </div>
-              <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#525252]">
-                <span className="inline-flex items-center gap-1">
-                  <Building2 className="h-3.5 w-3.5 text-[#737373]" aria-hidden="true" />
-                  {operatorProfile.organization}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="h-3.5 w-3.5 text-[#737373]" aria-hidden="true" />
-                  {operatorProfile.station}
-                </span>
-                <span className="text-[#737373]">{operatorProfile.email}</span>
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowProfileModal(true)}
-            className="elq-btn-outline group self-start px-4 py-2 text-xs sm:self-auto"
+        <SlideIn direction="up">
+          <section
+            aria-label="Operator Profile"
+            className="elq-card mb-6 flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6"
           >
-            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-            <SlotRollText text="Edit Profile" />
-          </button>
-        </section>
-        {weather && (
-          <div className="dark-surface mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#0d0d0c] px-5 py-3.5 text-xs text-white">
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <span className="inline-flex items-center gap-2">
-                <CloudRain className="h-4 w-4 text-[#7993a0]" aria-hidden="true" />
-                <strong className="font-medium">Live Weather:</strong>{" "}
-                <span className="text-[#d4d4d4]">
-                  {weather.temperature_c ?? "—"}°C · Wind {weather.wind_kmh ?? "—"} km/h · Precip{" "}
-                  {weather.precipitation_mm ?? "—"} mm ({weather.source})
-                </span>
-              </span>
-              {disasters && (
-                <span className="inline-flex items-center gap-1.5 text-[#a2a4a6]">
-                  <Activity className="h-3.5 w-3.5 text-[#e0f07d]" aria-hidden="true" />
-                  <strong className="font-medium text-white">USGS Feed:</strong> {disasters.headline} (
-                  {disasters.count} events)
-                </span>
-              )}
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0d0d0c] text-sm font-medium text-white">
+                {operatorProfile.initials}
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-lg font-medium tracking-[-0.02em] text-[#0d0d0c]">
+                    {operatorProfile.fullName}
+                  </h2>
+                  <span className="rounded-full bg-[#f5f5f5] px-2.5 py-0.5 text-xs font-medium text-[#0d0d0c]">
+                    {operatorProfile.operatorRole}
+                  </span>
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#525252]">
+                  <span className="inline-flex items-center gap-1">
+                    <Building2 className="h-3.5 w-3.5 text-[#737373]" aria-hidden="true" />
+                    {operatorProfile.organization}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="h-3.5 w-3.5 text-[#737373]" aria-hidden="true" />
+                    {operatorProfile.station}
+                  </span>
+                  <span className="text-[#737373]">{operatorProfile.email}</span>
+                </div>
+              </div>
             </div>
-            <span className="font-mono text-[11px] text-[#a2a4a6]">
-              Live 15s sync active
-            </span>
-          </div>
+
+            <button
+              type="button"
+              onClick={() => setShowProfileModal(true)}
+              className="elq-btn-outline group self-start px-4 py-2 text-xs sm:self-auto"
+            >
+              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+              <SlotRollText text="Edit Profile" />
+            </button>
+          </section>
+        </SlideIn>
+        {weather && (
+          <SlideIn direction="up" delayMs={60}>
+            <div className="dark-surface mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#0d0d0c] px-5 py-3.5 text-xs text-white">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <span className="inline-flex items-center gap-2">
+                  <CloudRain className="h-4 w-4 text-[#7993a0]" aria-hidden="true" />
+                  <strong className="font-medium">Live Weather:</strong>{" "}
+                  <span className="text-[#d4d4d4]">
+                    {weather.temperature_c ?? "—"}°C · Wind {weather.wind_kmh ?? "—"} km/h · Precip{" "}
+                    {weather.precipitation_mm ?? "—"} mm ({weather.source})
+                  </span>
+                </span>
+                {disasters && (
+                  <span className="inline-flex items-center gap-1.5 text-[#a2a4a6]">
+                    <Activity className="h-3.5 w-3.5 text-[#e0f07d]" aria-hidden="true" />
+                    <strong className="font-medium text-white">USGS Feed:</strong> {disasters.headline} (
+                    {disasters.count} events)
+                  </span>
+                )}
+              </div>
+              <span className="font-mono text-[11px] text-[#a2a4a6]">
+                Live 15s sync active
+              </span>
+            </div>
+          </SlideIn>
         )}
 
         {error && (
@@ -567,40 +578,50 @@ export default function App() {
         ) : (
           <div className="space-y-8">
             <div className="elq-field grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <div className="elq-tile elq-card p-5 sm:p-6">
-                <p className="elq-eyebrow">Pending Requests</p>
-                <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl">
-                  {data.requests.filter((r) => r.status === "pending").length}
-                </p>
-              </div>
-              <div className="elq-tile elq-card p-5 sm:p-6">
-                <p className="elq-eyebrow">Active Dispatches</p>
-                <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl">
-                  {data.dispatches.length}
-                </p>
-              </div>
-              <div className="elq-tile elq-card p-5 sm:p-6">
-                <p className="elq-eyebrow">Hazard Zones</p>
-                <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#b42318] sm:text-4xl">
-                  {data.hazards.length}
-                </p>
-              </div>
-              <div className="elq-tile elq-card p-5 sm:p-6">
-                <p className="elq-eyebrow">Available Fleet</p>
-                <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl">
-                  {data.vehicles.filter((v) => v.status === "available").length}
-                  <span className="text-lg text-[#737373]"> / {data.vehicles.length}</span>
-                </p>
-              </div>
+              <SlideIn direction="up" delayMs={0}>
+                <div className="elq-tile elq-card p-5 sm:p-6">
+                  <p className="elq-eyebrow">Pending Requests</p>
+                  <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl">
+                    {data.requests.filter((r) => r.status === "pending").length}
+                  </p>
+                </div>
+              </SlideIn>
+              <SlideIn direction="up" delayMs={70}>
+                <div className="elq-tile elq-card p-5 sm:p-6">
+                  <p className="elq-eyebrow">Active Dispatches</p>
+                  <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl">
+                    {data.dispatches.length}
+                  </p>
+                </div>
+              </SlideIn>
+              <SlideIn direction="up" delayMs={140}>
+                <div className="elq-tile elq-card p-5 sm:p-6">
+                  <p className="elq-eyebrow">Hazard Zones</p>
+                  <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#b42318] sm:text-4xl">
+                    {data.hazards.length}
+                  </p>
+                </div>
+              </SlideIn>
+              <SlideIn direction="up" delayMs={210}>
+                <div className="elq-tile elq-card p-5 sm:p-6">
+                  <p className="elq-eyebrow">Available Fleet</p>
+                  <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl">
+                    {data.vehicles.filter((v) => v.status === "available").length}
+                    <span className="text-lg text-[#737373]"> / {data.vehicles.length}</span>
+                  </p>
+                </div>
+              </SlideIn>
             </div>
 
-            <TacticalMap
-              suppliers={data.suppliers}
-              hazards={data.hazards}
-              requests={data.requests}
-              vehicles={data.vehicles}
-              dispatches={data.dispatches}
-            />
+            <SlideIn direction="scale" delayMs={80}>
+              <TacticalMap
+                suppliers={data.suppliers}
+                hazards={data.hazards}
+                requests={data.requests}
+                vehicles={data.vehicles}
+                dispatches={data.dispatches}
+              />
+            </SlideIn>
 
             <div
               role="tablist"
@@ -645,47 +666,49 @@ export default function App() {
                       No relief requests logged yet.
                     </div>
                   ) : (
-                    data.requests.map((r) => (
-                      <article key={r.id} className="elq-card p-5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="rounded-full border border-rose-200 bg-rose-50 px-3 py-0.5 text-[11px] font-medium uppercase tracking-wider text-rose-900">
-                            {r.severity}
-                          </span>
-                          <div className="flex items-center gap-2">
-                            <label htmlFor={`req-status-${r.id}`} className="sr-only">
-                              Update status for {r.zone_name}
-                            </label>
-                            <select
-                              id={`req-status-${r.id}`}
-                              value={r.status}
-                              onChange={(e) =>
-                                void handleUpdateRequestStatus(
-                                  r.id,
-                                  e.target.value as "pending" | "dispatched" | "delivered"
-                                )
-                              }
-                              className="rounded-full border border-[#0d0d0c]/15 bg-[#f5f5f5] px-3 py-1 text-xs font-medium capitalize text-[#0d0d0c] transition-colors hover:border-[#0d0d0c] focus:border-[#0d0d0c] focus:outline-none"
-                            >
-                              <option value="pending">Pending</option>
-                              <option value="dispatched">Dispatched</option>
-                              <option value="delivered">Delivered</option>
-                            </select>
-                            <button
-                              type="button"
-                              onClick={() => void handleDeleteRequest(r.id)}
-                              aria-label={`Delete request ${r.zone_name}`}
-                              title="Delete request (Coordinator / Dispatcher)"
-                              className="rounded-full border border-[#0d0d0c]/15 p-1.5 text-[#737373] transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
+                    data.requests.map((r, idx) => (
+                      <SlideIn key={r.id} direction="left" delayMs={idx * 65}>
+                        <article className="elq-card p-5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="rounded-full border border-rose-200 bg-rose-50 px-3 py-0.5 text-[11px] font-medium uppercase tracking-wider text-rose-900">
+                              {r.severity}
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <label htmlFor={`req-status-${r.id}`} className="sr-only">
+                                Update status for {r.zone_name}
+                              </label>
+                              <select
+                                id={`req-status-${r.id}`}
+                                value={r.status}
+                                onChange={(e) =>
+                                  void handleUpdateRequestStatus(
+                                    r.id,
+                                    e.target.value as "pending" | "dispatched" | "delivered"
+                                  )
+                                }
+                                className="rounded-full border border-[#0d0d0c]/15 bg-[#f5f5f5] px-3 py-1 text-xs font-medium capitalize text-[#0d0d0c] transition-colors hover:border-[#0d0d0c] focus:border-[#0d0d0c] focus:outline-none"
+                              >
+                                <option value="pending">Pending</option>
+                                <option value="dispatched">Dispatched</option>
+                                <option value="delivered">Delivered</option>
+                              </select>
+                              <button
+                                type="button"
+                                onClick={() => void handleDeleteRequest(r.id)}
+                                aria-label={`Delete request ${r.zone_name}`}
+                                title="Delete request (Coordinator / Dispatcher)"
+                                className="rounded-full border border-[#0d0d0c]/15 p-1.5 text-[#737373] transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                            </div>
                           </div>
-                        </div>
-                        <h3 className="mt-3 text-base font-medium tracking-[-0.015em] text-[#0d0d0c]">
-                          {r.zone_name} — {r.quantity_units} units ({r.supply_type})
-                        </h3>
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#525252]">{r.notes}</p>
-                      </article>
+                          <h3 className="mt-3 text-base font-medium tracking-[-0.015em] text-[#0d0d0c]">
+                            {r.zone_name} — {r.quantity_units} units ({r.supply_type})
+                          </h3>
+                          <p className="mt-1.5 text-xs leading-relaxed text-[#525252]">{r.notes}</p>
+                        </article>
+                      </SlideIn>
                     ))
                   )}
                 </section>
@@ -703,40 +726,42 @@ export default function App() {
                       <strong>Coordinate Swarm</strong> to dispatch relief orders.
                     </div>
                   ) : (
-                    data.dispatches.map((d) => (
-                      <article key={d.id} className="elq-card p-5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-mono text-xs font-medium text-[#0d0d0c]">
-                            {d.vehicle_callsign}
-                          </span>
-                          <div className="flex items-center gap-2">
-                            <span className="rounded-full bg-[#f5f5f5] px-3 py-0.5 text-xs font-medium text-[#0d0d0c]">
-                              {d.distance_km} km · ~{d.eta_minutes} min ETA
+                    data.dispatches.map((d, idx) => (
+                      <SlideIn key={d.id} direction="right" delayMs={idx * 65}>
+                        <article className="elq-card p-5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-mono text-xs font-medium text-[#0d0d0c]">
+                              {d.vehicle_callsign}
                             </span>
-                            {d.status === "delivered" ? (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-900">
-                                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                                Delivered
+                            <div className="flex items-center gap-2">
+                              <span className="rounded-full bg-[#f5f5f5] px-3 py-0.5 text-xs font-medium text-[#0d0d0c]">
+                                {d.distance_km} km · ~{d.eta_minutes} min ETA
                               </span>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => void handleMarkDelivered(d.id)}
-                                className="inline-flex items-center gap-1 rounded-full bg-[#0d0d0c] px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-[#232321]"
-                              >
-                                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                                Mark Delivered
-                              </button>
-                            )}
+                              {d.status === "delivered" ? (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-900">
+                                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                                  Delivered
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => void handleMarkDelivered(d.id)}
+                                  className="inline-flex items-center gap-1 rounded-full bg-[#0d0d0c] px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-[#232321]"
+                                >
+                                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                                  Mark Delivered
+                                </button>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                        <h3 className="mt-2.5 text-base font-medium tracking-[-0.015em] text-[#0d0d0c]">
-                          {d.allocated_units} {d.supply_type} units from {d.supplier_name}
-                        </h3>
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#525252]">
-                          {d.ai_rationale}
-                        </p>
-                      </article>
+                          <h3 className="mt-2.5 text-base font-medium tracking-[-0.015em] text-[#0d0d0c]">
+                            {d.allocated_units} {d.supply_type} units from {d.supplier_name}
+                          </h3>
+                          <p className="mt-1.5 text-xs leading-relaxed text-[#525252]">
+                            {d.ai_rationale}
+                          </p>
+                        </article>
+                      </SlideIn>
                     ))
                   )}
                 </section>
@@ -749,32 +774,31 @@ export default function App() {
                   <h2 className="text-lg font-medium tracking-[-0.02em] text-[#0d0d0c]">
                     Regional Suppliers
                   </h2>
-                  {data.suppliers.map((s) => (
-                    <div
-                      key={s.id}
-                      className="elq-card flex items-center justify-between gap-4 p-5"
-                    >
-                      <div>
-                        <p className="text-base font-medium tracking-[-0.015em] text-[#0d0d0c]">
-                          {s.name}
-                        </p>
-                        <p className="mt-1 text-xs text-[#525252]">
-                          {s.city} · {s.supply_type} ·{" "}
-                          <strong className="font-medium text-[#0d0d0c]">
-                            {s.available_units}
-                          </strong>{" "}
-                          units
-                        </p>
+                  {data.suppliers.map((s, idx) => (
+                    <SlideIn key={s.id} direction="left" delayMs={idx * 60}>
+                      <div className="elq-card flex items-center justify-between gap-4 p-5">
+                        <div>
+                          <p className="text-base font-medium tracking-[-0.015em] text-[#0d0d0c]">
+                            {s.name}
+                          </p>
+                          <p className="mt-1 text-xs text-[#525252]">
+                            {s.city} · {s.supply_type} ·{" "}
+                            <strong className="font-medium text-[#0d0d0c]">
+                              {s.available_units}
+                            </strong>{" "}
+                            units
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRestock(s.id)}
+                          disabled={busy}
+                          className="elq-btn-outline px-4 py-1.5 text-xs"
+                        >
+                          +500 Stock
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleRestock(s.id)}
-                        disabled={busy}
-                        className="elq-btn-outline px-4 py-1.5 text-xs"
-                      >
-                        +500 Stock
-                      </button>
-                    </div>
+                    </SlideIn>
                   ))}
                 </section>
 
@@ -782,19 +806,18 @@ export default function App() {
                   <h2 className="text-lg font-medium tracking-[-0.02em] text-[#0d0d0c]">
                     Active Weather &amp; Flood Hazards
                   </h2>
-                  {data.hazards.map((h) => (
-                    <div
-                      key={h.id}
-                      className="rounded-2xl border border-rose-200 bg-rose-50/80 p-5"
-                    >
-                      <div className="flex items-center gap-2 text-base font-medium text-rose-950">
-                        <AlertTriangle className="h-4 w-4 text-rose-700" aria-hidden="true" />
-                        <span>{h.name}</span>
+                  {data.hazards.map((h, idx) => (
+                    <SlideIn key={h.id} direction="right" delayMs={idx * 60}>
+                      <div className="rounded-2xl border border-rose-200 bg-rose-50/80 p-5">
+                        <div className="flex items-center gap-2 text-base font-medium text-rose-950">
+                          <AlertTriangle className="h-4 w-4 text-rose-700" aria-hidden="true" />
+                          <span>{h.name}</span>
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-rose-900">
+                          {h.hazard_type} ({h.radius_km} km radius) — {h.weather_alert}
+                        </p>
                       </div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-rose-900">
-                        {h.hazard_type} ({h.radius_km} km radius) — {h.weather_alert}
-                      </p>
-                    </div>
+                    </SlideIn>
                   ))}
                 </section>
               </div>
@@ -802,22 +825,21 @@ export default function App() {
 
             {activeTab === "agents" && (
               <ol className="elq-tab-panel space-y-3">
-                {data.agent_logs.map((l) => (
-                  <li
-                    key={l.id}
-                    className="elq-card flex items-start gap-3.5 p-4 sm:p-5"
-                  >
-                    <Bot className="mt-0.5 h-5 w-5 shrink-0 text-[#0d0d0c]" aria-hidden="true" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-sm font-medium text-[#0d0d0c]">{l.agent_name}</p>
-                        <span className="rounded-full bg-[#f5f5f5] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#525252]">
-                          {l.action}
-                        </span>
+                {data.agent_logs.map((l, idx) => (
+                  <SlideIn key={l.id} direction="up" delayMs={Math.min(idx, 6) * 50}>
+                    <li className="elq-card flex items-start gap-3.5 p-4 sm:p-5">
+                      <Bot className="mt-0.5 h-5 w-5 shrink-0 text-[#0d0d0c]" aria-hidden="true" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-sm font-medium text-[#0d0d0c]">{l.agent_name}</p>
+                          <span className="rounded-full bg-[#f5f5f5] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#525252]">
+                            {l.action}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-sm leading-relaxed text-[#525252]">{l.detail}</p>
                       </div>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#525252]">{l.detail}</p>
-                    </div>
-                  </li>
+                    </li>
+                  </SlideIn>
                 ))}
               </ol>
             )}

@@ -139,16 +139,58 @@ export function ScrubbedHeading({
   );
 }
 
+/** Thin top scroll-progress indicator bar reacting smoothly to vertical scroll. */
+export function ScrollProgressBar({ dark = false }: { dark?: boolean }) {
+  const [pct, setPct] = useState(0);
+
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      setPct(max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0);
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] bg-transparent"
+    >
+      <div
+        className={`h-full transition-[width] duration-100 ease-out ${
+          dark ? "bg-white/80" : "bg-[#0d0d0c]"
+        }`}
+        style={{ width: `${pct.toFixed(1)}%` }}
+      />
+    </div>
+  );
+}
+
 /** Directional scroll-triggered slide entrance for cards and sections. */
 export function SlideIn({
   children,
   direction = "up",
   delayMs = 0,
+  once = false,
   className = "",
 }: {
   children: ReactNode;
   direction?: "up" | "left" | "right" | "scale";
   delayMs?: number;
+  once?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -167,24 +209,28 @@ export function SlideIn({
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setVisible(true);
+            if (once) observer.disconnect();
+          } else if (!once) {
+            setVisible(false);
+          }
+        });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -36px 0px" }
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [once]);
 
   const hiddenTransform =
     direction === "left"
-      ? "translate3d(-44px, 0, 0)"
+      ? "translate3d(-48px, 0, 0)"
       : direction === "right"
-      ? "translate3d(44px, 0, 0)"
+      ? "translate3d(48px, 0, 0)"
       : direction === "scale"
-      ? "translate3d(0, 28px, 0) scale(0.95)"
+      ? "translate3d(0, 32px, 0) scale(0.95)"
       : "translate3d(0, 44px, 0)";
 
   return (
@@ -194,7 +240,9 @@ export function SlideIn({
       style={{
         opacity: visible ? 1 : 0,
         transform: visible ? "translate3d(0, 0, 0) scale(1)" : hiddenTransform,
-        transition: `opacity 820ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms, transform 820ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms`,
+        transition: `opacity 760ms cubic-bezier(0.16, 1, 0.3, 1) ${
+          visible ? delayMs : 0
+        }ms, transform 760ms cubic-bezier(0.16, 1, 0.3, 1) ${visible ? delayMs : 0}ms`,
         willChange: "opacity, transform",
       }}
     >
