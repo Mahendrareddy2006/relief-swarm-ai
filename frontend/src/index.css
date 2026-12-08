@@ -387,6 +387,37 @@
   animation: elq-tab-enter 420ms var(--elq-ease-decel) both;
 }
 
+/* ============================================================================
+   Continuous Cursor-Drift Pills (Inspired by Eloqwnt .hb__stage) & Hold Feedback
+   ============================================================================ */
+@keyframes elq-cursor-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1deg);
+  }
+  50% {
+    transform: translate3d(14px, -10px, 0) rotate(1.5deg);
+  }
+}
+
+@keyframes elq-cursor-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(1deg);
+  }
+  50% {
+    transform: translate3d(-12px, 12px, 0) rotate(-1.5deg);
+  }
+}
+
+.elq-drift-a {
+  animation: elq-cursor-drift-a 5.2s ease-in-out infinite;
+}
+
+.elq-drift-b {
+  animation: elq-cursor-drift-b 6.4s ease-in-out infinite;
+}
+
 /* Subtle editorial map tile harmonization */
 .leaflet-tile-pane {
   filter: saturate(0.72) contrast(1.02);

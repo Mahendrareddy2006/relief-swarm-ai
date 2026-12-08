@@ -23,8 +23,10 @@ import { AuthModal } from "./components/AuthModal";
 import { LandingPage } from "./components/LandingPage";
 import {
   ArrowSwap,
+  CursorTiltCard,
   MagneticWrap,
   ScrollProgressBar,
+  ScrollScrub,
   SlideIn,
   SlotRollText,
 } from "./components/MotionPrimitives";
@@ -578,42 +580,50 @@ export default function App() {
         ) : (
           <div className="space-y-8">
             <div className="elq-field grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <SlideIn direction="up" delayMs={0}>
-                <div className="elq-tile elq-card p-5 sm:p-6">
-                  <p className="elq-eyebrow">Pending Requests</p>
-                  <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl">
-                    {data.requests.filter((r) => r.status === "pending").length}
-                  </p>
-                </div>
-              </SlideIn>
-              <SlideIn direction="up" delayMs={70}>
-                <div className="elq-tile elq-card p-5 sm:p-6">
-                  <p className="elq-eyebrow">Active Dispatches</p>
-                  <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl">
-                    {data.dispatches.length}
-                  </p>
-                </div>
-              </SlideIn>
-              <SlideIn direction="up" delayMs={140}>
-                <div className="elq-tile elq-card p-5 sm:p-6">
-                  <p className="elq-eyebrow">Hazard Zones</p>
-                  <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#b42318] sm:text-4xl">
-                    {data.hazards.length}
-                  </p>
-                </div>
-              </SlideIn>
-              <SlideIn direction="up" delayMs={210}>
-                <div className="elq-tile elq-card p-5 sm:p-6">
-                  <p className="elq-eyebrow">Available Fleet</p>
-                  <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl">
-                    {data.vehicles.filter((v) => v.status === "available").length}
-                    <span className="text-lg text-[#737373]"> / {data.vehicles.length}</span>
-                  </p>
-                </div>
-              </SlideIn>
+              <ScrollScrub fromX={-40} fromY={30}>
+                <CursorTiltCard>
+                  <div className="elq-tile elq-card p-5 sm:p-6">
+                    <p className="elq-eyebrow">Pending Requests</p>
+                    <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl">
+                      {data.requests.filter((r) => r.status === "pending").length}
+                    </p>
+                  </div>
+                </CursorTiltCard>
+              </ScrollScrub>
+              <ScrollScrub fromX={-15} fromY={45}>
+                <CursorTiltCard>
+                  <div className="elq-tile elq-card p-5 sm:p-6">
+                    <p className="elq-eyebrow">Active Dispatches</p>
+                    <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl">
+                      {data.dispatches.length}
+                    </p>
+                  </div>
+                </CursorTiltCard>
+              </ScrollScrub>
+              <ScrollScrub fromX={15} fromY={45}>
+                <CursorTiltCard>
+                  <div className="elq-tile elq-card p-5 sm:p-6">
+                    <p className="elq-eyebrow">Hazard Zones</p>
+                    <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#b42318] sm:text-4xl">
+                      {data.hazards.length}
+                    </p>
+                  </div>
+                </CursorTiltCard>
+              </ScrollScrub>
+              <ScrollScrub fromX={40} fromY={30}>
+                <CursorTiltCard>
+                  <div className="elq-tile elq-card p-5 sm:p-6">
+                    <p className="elq-eyebrow">Available Fleet</p>
+                    <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl">
+                      {data.vehicles.filter((v) => v.status === "available").length}
+                      <span className="text-lg text-[#737373]"> / {data.vehicles.length}</span>
+                    </p>
+                  </div>
+                </CursorTiltCard>
+              </ScrollScrub>
             </div>
 
-            <SlideIn direction="scale" delayMs={80}>
+            <ScrollScrub fromY={50} fromScale={0.96}>
               <TacticalMap
                 suppliers={data.suppliers}
                 hazards={data.hazards}
@@ -621,7 +631,7 @@ export default function App() {
                 vehicles={data.vehicles}
                 dispatches={data.dispatches}
               />
-            </SlideIn>
+            </ScrollScrub>
 
             <div
               role="tablist"
@@ -666,9 +676,10 @@ export default function App() {
                       No relief requests logged yet.
                     </div>
                   ) : (
-                    data.requests.map((r, idx) => (
-                      <SlideIn key={r.id} direction="left" delayMs={idx * 65}>
-                        <article className="elq-card p-5">
+                    data.requests.map((r) => (
+                      <ScrollScrub key={r.id} fromX={-65} fromY={25}>
+                        <CursorTiltCard>
+                          <article className="elq-card p-5">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="rounded-full border border-rose-200 bg-rose-50 px-3 py-0.5 text-[11px] font-medium uppercase tracking-wider text-rose-900">
                               {r.severity}
@@ -708,7 +719,8 @@ export default function App() {
                           </h3>
                           <p className="mt-1.5 text-xs leading-relaxed text-[#525252]">{r.notes}</p>
                         </article>
-                      </SlideIn>
+                        </CursorTiltCard>
+                      </ScrollScrub>
                     ))
                   )}
                 </section>
@@ -726,9 +738,10 @@ export default function App() {
                       <strong>Coordinate Swarm</strong> to dispatch relief orders.
                     </div>
                   ) : (
-                    data.dispatches.map((d, idx) => (
-                      <SlideIn key={d.id} direction="right" delayMs={idx * 65}>
-                        <article className="elq-card p-5">
+                    data.dispatches.map((d) => (
+                      <ScrollScrub key={d.id} fromX={65} fromY={25}>
+                        <CursorTiltCard>
+                          <article className="elq-card p-5">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="font-mono text-xs font-medium text-[#0d0d0c]">
                               {d.vehicle_callsign}
@@ -761,7 +774,8 @@ export default function App() {
                             {d.ai_rationale}
                           </p>
                         </article>
-                      </SlideIn>
+                        </CursorTiltCard>
+                      </ScrollScrub>
                     ))
                   )}
                 </section>
