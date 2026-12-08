@@ -387,6 +387,11 @@
   animation: elq-tab-enter 420ms var(--elq-ease-decel) both;
 }
 
+/* Subtle editorial map tile harmonization */
+.leaflet-tile-pane {
+  filter: saturate(0.72) contrast(1.02);
+}
+
 /* Scrollbar suppression for drag track */
 .scrollbar-none::-webkit-scrollbar {
   display: none;
