@@ -3,14 +3,15 @@ import type { Session } from "@supabase/supabase-js";
 import {
   Activity,
   AlertTriangle,
+  ArrowRight,
   Bot,
   CloudRain,
   LogOut,
   Plus,
   RefreshCw,
   ShieldCheck,
-  Truck,
   UserCheck,
+  X,
   Zap,
 } from "lucide-react";
 import { getStoredToken, setStoredToken, swarmApi } from "./api/client";
@@ -217,8 +218,8 @@ export default function App() {
 
   if (authChecking) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#05070c] text-sm font-medium text-slate-300">
-        <RefreshCw className="mr-2 h-4 w-4 animate-spin text-emerald-400" aria-hidden="true" />
+      <div className="flex min-h-screen items-center justify-center bg-[#f5f5f5] text-sm font-medium text-[#525252]">
+        <RefreshCw className="mr-2 h-4 w-4 animate-spin text-[#0d0d0c]" aria-hidden="true" />
         Verifying operator session...
       </div>
     );
@@ -245,18 +246,23 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 transition-opacity duration-300">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <div className="min-h-screen bg-[#f5f5f5] text-[#0d0d0c] transition-opacity duration-300">
+      <header className="sticky top-0 z-30 border-b border-[#0d0d0c]/10 bg-[#f5f5f5]/90 backdrop-blur-md">
+        <div className="elq-container flex flex-wrap items-center justify-between gap-4 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-700 text-white shadow-sm">
-              <Truck className="h-5 w-5" aria-hidden="true" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0d0d0c] text-white">
+              <span className="inline-grid grid-cols-2 gap-0.5" aria-hidden="true">
+                <span className="h-1.5 w-1.5 bg-white" />
+                <span className="h-1.5 w-1.5 rounded-full border border-white" />
+                <span className="h-1.5 w-1.5 rounded-full border border-white" />
+                <span className="h-1.5 w-1.5 bg-white" />
+              </span>
             </div>
             <div>
-              <h1 className="text-lg font-bold tracking-tight text-slate-900">
-                ReliefSwarm AI
+              <h1 className="text-base font-medium tracking-[-0.02em] text-[#0d0d0c] sm:text-lg">
+                ReliefSwarm Command
               </h1>
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-[#737373]">
                 Autonomous Emergency Supply Chain &amp; Safe Routing Swarm
               </p>
             </div>
@@ -267,10 +273,10 @@ export default function App() {
               type="button"
               onClick={() => setAutoMonitor((m) => !m)}
               aria-pressed={autoMonitor}
-              className={`rounded-lg border px-3 py-2 text-xs font-semibold ${
+              className={`rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
                 autoMonitor
-                  ? "border-emerald-300 bg-emerald-50 text-emerald-900"
-                  : "border-slate-300 bg-white text-slate-700"
+                  ? "border-[#0d0d0c] bg-[#0d0d0c] text-white"
+                  : "border-[#0d0d0c]/20 bg-white text-[#525252] hover:border-[#0d0d0c]"
               }`}
             >
               Auto-Monitor: {autoMonitor ? "ON (15s)" : "OFF"}
@@ -279,7 +285,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowRequestModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100"
+              className="elq-btn-outline px-4 py-2 text-xs sm:text-sm"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               New Relief Request
@@ -289,16 +295,16 @@ export default function App() {
               type="button"
               onClick={handleCoordinateSwarm}
               disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 disabled:opacity-60"
+              className="elq-btn-dark px-5 py-2 text-xs sm:text-sm"
             >
               <Zap className="h-4 w-4" aria-hidden="true" />
               {busy ? "Coordinating..." : "Coordinate Swarm"}
             </button>
 
             {user ? (
-              <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs">
-                <UserCheck className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-                <span className="font-semibold text-slate-900">
+              <div className="flex items-center gap-2 rounded-full border border-[#0d0d0c]/15 bg-white px-3.5 py-1.5 text-xs">
+                <UserCheck className="h-3.5 w-3.5 text-[#3d8b6e]" aria-hidden="true" />
+                <span className="font-medium text-[#0d0d0c]">
                   {user.name} ({user.role})
                 </span>
                 <button
@@ -307,8 +313,8 @@ export default function App() {
                     setStoredToken(null);
                     setUser(null);
                   }}
-                  aria-label="Sign out"
-                  className="text-slate-600 hover:text-rose-700"
+                  aria-label="Sign out RBAC role"
+                  className="text-[#737373] transition-colors hover:text-[#d9534f]"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -317,7 +323,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setShowAuth(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#0d0d0c]/20 bg-white px-4 py-2 text-xs font-medium text-[#0d0d0c] transition-colors hover:border-[#0d0d0c] sm:text-sm"
               >
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 Sign In (RBAC)
@@ -328,7 +334,7 @@ export default function App() {
               type="button"
               onClick={() => void handleSupabaseSignOut()}
               aria-label={`Sign out ${supabaseSession.user.email ?? "operator"}`}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-800"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#0d0d0c]/15 bg-transparent px-3.5 py-2 text-xs font-medium text-[#525252] transition-colors hover:border-[#0d0d0c] hover:text-[#0d0d0c]"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">
@@ -340,24 +346,27 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <main className="elq-container py-8 sm:py-10">
         {weather && (
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-xs text-white">
-            <div className="flex flex-wrap items-center gap-4">
+          <div className="dark-surface mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#0d0d0c] px-5 py-3.5 text-xs text-white">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <span className="inline-flex items-center gap-2">
-                <CloudRain className="h-4 w-4 text-sky-400" aria-hidden="true" />
-                <strong>Live Weather Telemetry:</strong>{" "}
-                {weather.temperature_c ?? "—"}°C · Wind {weather.wind_kmh ?? "—"} km/h · Precip{" "}
-                {weather.precipitation_mm ?? "—"} mm ({weather.source})
+                <CloudRain className="h-4 w-4 text-[#7993a0]" aria-hidden="true" />
+                <strong className="font-medium">Live Weather:</strong>{" "}
+                <span className="text-[#d4d4d4]">
+                  {weather.temperature_c ?? "—"}°C · Wind {weather.wind_kmh ?? "—"} km/h · Precip{" "}
+                  {weather.precipitation_mm ?? "—"} mm ({weather.source})
+                </span>
               </span>
               {disasters && (
-                <span className="inline-flex items-center gap-1.5 text-emerald-300">
-                  <Activity className="h-3.5 w-3.5" aria-hidden="true" />
-                  <strong>USGS Feed:</strong> {disasters.headline} ({disasters.count} events)
+                <span className="inline-flex items-center gap-1.5 text-[#a2a4a6]">
+                  <Activity className="h-3.5 w-3.5 text-[#e0f07d]" aria-hidden="true" />
+                  <strong className="font-medium text-white">USGS Feed:</strong> {disasters.headline} (
+                  {disasters.count} events)
                 </span>
               )}
             </div>
-            <span className="text-slate-300">
+            <span className="font-mono text-[11px] text-[#a2a4a6]">
               {autoMonitor ? "Polling every 15s" : "Auto-polling paused"}
             </span>
           </div>
@@ -366,13 +375,13 @@ export default function App() {
         {error && (
           <div
             role="alert"
-            className="mb-4 flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-900"
+            className="mb-6 flex items-center justify-between rounded-2xl border border-rose-200 bg-rose-50 px-5 py-3.5 text-sm font-medium text-rose-950"
           >
             <span>{error}</span>
             <button
               type="button"
               onClick={() => setError(null)}
-              className="text-xs font-semibold underline"
+              className="text-xs font-medium underline underline-offset-4"
             >
               Dismiss
             </button>
@@ -383,13 +392,13 @@ export default function App() {
           <div
             role="status"
             aria-live="polite"
-            className="mb-4 flex items-center justify-between rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-950"
+            className="mb-6 flex items-center justify-between rounded-2xl border border-[#0d0d0c]/15 bg-white px-5 py-3.5 text-sm font-medium text-[#0d0d0c]"
           >
             <span>{banner}</span>
             <button
               type="button"
               onClick={() => setBanner(null)}
-              className="text-xs font-semibold underline"
+              className="text-xs font-medium text-[#525252] underline underline-offset-4 hover:text-[#0d0d0c]"
             >
               Dismiss
             </button>
@@ -397,44 +406,36 @@ export default function App() {
         )}
 
         {loading || !data ? (
-          <div className="flex items-center justify-center py-20 text-sm font-medium text-slate-600">
-            <RefreshCw className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+          <div className="flex items-center justify-center py-24 text-sm font-medium text-[#525252]">
+            <RefreshCw className="mr-2 h-4 w-4 animate-spin text-[#0d0d0c]" aria-hidden="true" />
             Loading live emergency situational data...
           </div>
         ) : (
-          <div className="space-y-6">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                <p className="text-xs font-semibold uppercase text-slate-500">
-                  Pending Requests
-                </p>
-                <p className="mt-1 text-2xl font-bold text-amber-700">
+          <div className="space-y-8">
+            <div className="elq-field grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <div className="elq-tile elq-card p-5 sm:p-6">
+                <p className="elq-eyebrow">Pending Requests</p>
+                <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl">
                   {data.requests.filter((r) => r.status === "pending").length}
                 </p>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                <p className="text-xs font-semibold uppercase text-slate-500">
-                  Active Dispatches
-                </p>
-                <p className="mt-1 text-2xl font-bold text-blue-700">
+              <div className="elq-tile elq-card p-5 sm:p-6">
+                <p className="elq-eyebrow">Active Dispatches</p>
+                <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl">
                   {data.dispatches.length}
                 </p>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                <p className="text-xs font-semibold uppercase text-slate-500">
-                  Hazard Zones
-                </p>
-                <p className="mt-1 text-2xl font-bold text-rose-700">
+              <div className="elq-tile elq-card p-5 sm:p-6">
+                <p className="elq-eyebrow">Hazard Zones</p>
+                <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#b42318] sm:text-4xl">
                   {data.hazards.length}
                 </p>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                <p className="text-xs font-semibold uppercase text-slate-500">
-                  Available Fleet
-                </p>
-                <p className="mt-1 text-2xl font-bold text-emerald-700">
-                  {data.vehicles.filter((v) => v.status === "available").length} /{" "}
-                  {data.vehicles.length}
+              <div className="elq-tile elq-card p-5 sm:p-6">
+                <p className="elq-eyebrow">Available Fleet</p>
+                <p className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl">
+                  {data.vehicles.filter((v) => v.status === "available").length}
+                  <span className="text-lg text-[#737373]"> / {data.vehicles.length}</span>
                 </p>
               </div>
             </div>
@@ -450,7 +451,7 @@ export default function App() {
             <div
               role="tablist"
               aria-label="Operations sections"
-              className="flex flex-wrap gap-2 border-b border-slate-200 pb-3"
+              className="flex flex-wrap gap-2 border-b border-[#0d0d0c]/10 pb-4"
             >
               {(
                 [
@@ -465,10 +466,10 @@ export default function App() {
                   role="tab"
                   aria-selected={activeTab === t.id}
                   onClick={() => setActiveTab(t.id)}
-                  className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+                  className={`rounded-full px-5 py-2 text-sm font-medium tracking-[-0.01em] transition-all ${
                     activeTab === t.id
-                      ? "bg-blue-700 text-white"
-                      : "bg-white text-slate-700 hover:bg-slate-100"
+                      ? "bg-[#0d0d0c] text-white"
+                      : "border border-[#0d0d0c]/15 bg-white text-[#525252] hover:border-[#0d0d0c] hover:text-[#0d0d0c]"
                   }`}
                 >
                   {t.label}
@@ -477,56 +478,67 @@ export default function App() {
             </div>
 
             {activeTab === "overview" && (
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <section aria-label="Relief Requests" className="space-y-3">
-                  <h2 className="text-base font-bold text-slate-900">Relief Requests</h2>
-                  {data.requests.map((r) => (
-                    <article
-                      key={r.id}
-                      className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold uppercase text-rose-800">
-                          {r.severity}
-                        </span>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold capitalize text-slate-800">
-                          {r.status}
-                        </span>
-                      </div>
-                      <h3 className="mt-2 text-sm font-bold text-slate-900">
-                        {r.zone_name} — {r.quantity_units} units ({r.supply_type})
-                      </h3>
-                      <p className="mt-1 text-xs text-slate-600">{r.notes}</p>
-                    </article>
-                  ))}
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+                <section aria-label="Relief Requests" className="space-y-3.5">
+                  <div className="flex items-baseline justify-between">
+                    <h2 className="text-lg font-medium tracking-[-0.02em] text-[#0d0d0c]">
+                      Relief Requests
+                    </h2>
+                    <span className="elq-eyebrow">{data.requests.length} total</span>
+                  </div>
+                  {data.requests.length === 0 ? (
+                    <div className="elq-card border-dashed p-8 text-center text-sm text-[#737373]">
+                      No relief requests logged yet.
+                    </div>
+                  ) : (
+                    data.requests.map((r) => (
+                      <article key={r.id} className="elq-card p-5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="rounded-full border border-rose-200 bg-rose-50 px-3 py-0.5 text-[11px] font-medium uppercase tracking-wider text-rose-900">
+                            {r.severity}
+                          </span>
+                          <span className="rounded-full bg-[#f5f5f5] px-3 py-0.5 text-xs font-medium capitalize text-[#525252]">
+                            {r.status}
+                          </span>
+                        </div>
+                        <h3 className="mt-3 text-base font-medium tracking-[-0.015em] text-[#0d0d0c]">
+                          {r.zone_name} — {r.quantity_units} units ({r.supply_type})
+                        </h3>
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#525252]">{r.notes}</p>
+                      </article>
+                    ))
+                  )}
                 </section>
 
-                <section aria-label="AI Dispatch Orders" className="space-y-3">
-                  <h2 className="text-base font-bold text-slate-900">
-                    Coordinated Dispatch Orders
-                  </h2>
+                <section aria-label="AI Dispatch Orders" className="space-y-3.5">
+                  <div className="flex items-baseline justify-between">
+                    <h2 className="text-lg font-medium tracking-[-0.02em] text-[#0d0d0c]">
+                      Coordinated Dispatch Orders
+                    </h2>
+                    <span className="elq-eyebrow">{data.dispatches.length} active</span>
+                  </div>
                   {data.dispatches.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">
-                      Sign in as Coordinator and click <strong>Coordinate Swarm</strong> to dispatch relief orders.
+                    <div className="elq-card border-dashed p-8 text-center text-sm text-[#525252]">
+                      Sign in as Coordinator via <strong>Sign In (RBAC)</strong> and click{" "}
+                      <strong>Coordinate Swarm</strong> to dispatch relief orders.
                     </div>
                   ) : (
                     data.dispatches.map((d) => (
-                      <article
-                        key={d.id}
-                        className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-                      >
+                      <article key={d.id} className="elq-card p-5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-xs font-bold text-blue-800">
+                          <span className="font-mono text-xs font-medium text-[#0d0d0c]">
                             {d.vehicle_callsign}
                           </span>
-                          <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-900">
+                          <span className="rounded-full bg-[#f5f5f5] px-3 py-0.5 text-xs font-medium text-[#0d0d0c]">
                             {d.distance_km} km · ~{d.eta_minutes} min ETA
                           </span>
                         </div>
-                        <h3 className="mt-1.5 text-sm font-bold text-slate-900">
+                        <h3 className="mt-2.5 text-base font-medium tracking-[-0.015em] text-[#0d0d0c]">
                           {d.allocated_units} {d.supply_type} units from {d.supplier_name}
                         </h3>
-                        <p className="mt-1 text-xs text-slate-700">{d.ai_rationale}</p>
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#525252]">
+                          {d.ai_rationale}
+                        </p>
                       </article>
                     ))
                   )}
@@ -535,25 +547,33 @@ export default function App() {
             )}
 
             {activeTab === "suppliers" && (
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <section aria-label="Regional Suppliers" className="space-y-3">
-                  <h2 className="text-base font-bold text-slate-900">Regional Suppliers</h2>
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+                <section aria-label="Regional Suppliers" className="space-y-3.5">
+                  <h2 className="text-lg font-medium tracking-[-0.02em] text-[#0d0d0c]">
+                    Regional Suppliers
+                  </h2>
                   {data.suppliers.map((s) => (
                     <div
                       key={s.id}
-                      className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                      className="elq-card flex items-center justify-between gap-4 p-5"
                     >
                       <div>
-                        <p className="text-sm font-bold text-slate-900">{s.name}</p>
-                        <p className="text-xs text-slate-600">
-                          {s.city} · {s.supply_type} · <strong>{s.available_units}</strong> units
+                        <p className="text-base font-medium tracking-[-0.015em] text-[#0d0d0c]">
+                          {s.name}
+                        </p>
+                        <p className="mt-1 text-xs text-[#525252]">
+                          {s.city} · {s.supply_type} ·{" "}
+                          <strong className="font-medium text-[#0d0d0c]">
+                            {s.available_units}
+                          </strong>{" "}
+                          units
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleRestock(s.id)}
                         disabled={busy}
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                        className="elq-btn-outline px-4 py-1.5 text-xs"
                       >
                         +500 Stock
                       </button>
@@ -561,18 +581,20 @@ export default function App() {
                   ))}
                 </section>
 
-                <section aria-label="Active Hazard Zones" className="space-y-3">
-                  <h2 className="text-base font-bold text-slate-900">Active Weather &amp; Flood Hazards</h2>
+                <section aria-label="Active Hazard Zones" className="space-y-3.5">
+                  <h2 className="text-lg font-medium tracking-[-0.02em] text-[#0d0d0c]">
+                    Active Weather &amp; Flood Hazards
+                  </h2>
                   {data.hazards.map((h) => (
                     <div
                       key={h.id}
-                      className="rounded-xl border border-rose-200 bg-rose-50 p-4"
+                      className="rounded-2xl border border-rose-200 bg-rose-50/80 p-5"
                     >
-                      <div className="flex items-center gap-2 text-sm font-bold text-rose-900">
-                        <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                      <div className="flex items-center gap-2 text-base font-medium text-rose-950">
+                        <AlertTriangle className="h-4 w-4 text-rose-700" aria-hidden="true" />
                         <span>{h.name}</span>
                       </div>
-                      <p className="mt-1 text-xs text-rose-800">
+                      <p className="mt-1.5 text-xs leading-relaxed text-rose-900">
                         {h.hazard_type} ({h.radius_km} km radius) — {h.weather_alert}
                       </p>
                     </div>
@@ -582,21 +604,21 @@ export default function App() {
             )}
 
             {activeTab === "agents" && (
-              <ol className="space-y-2.5">
+              <ol className="space-y-3">
                 {data.agent_logs.map((l) => (
                   <li
                     key={l.id}
-                    className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm"
+                    className="elq-card flex items-start gap-3.5 p-4 sm:p-5"
                   >
-                    <Bot className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" aria-hidden="true" />
+                    <Bot className="mt-0.5 h-5 w-5 shrink-0 text-[#0d0d0c]" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-sm font-bold text-slate-900">{l.agent_name}</p>
-                        <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
+                        <p className="text-sm font-medium text-[#0d0d0c]">{l.agent_name}</p>
+                        <span className="rounded-full bg-[#f5f5f5] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#525252]">
                           {l.action}
                         </span>
                       </div>
-                      <p className="mt-1 text-sm text-slate-700">{l.detail}</p>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#525252]">{l.detail}</p>
                     </div>
                   </li>
                 ))}
@@ -622,15 +644,32 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="req-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d0d0c]/55 p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-            <h2 id="req-modal-title" className="text-lg font-bold text-slate-900">
-              Submit Emergency Relief Request
-            </h2>
-            <form onSubmit={handleCreateRequest} className="mt-4 space-y-3">
+          <div className="w-full max-w-md rounded-2xl border border-[#0d0d0c]/12 bg-white p-7 text-[#0d0d0c] shadow-2xl">
+            <div className="flex items-start justify-between border-b border-[#0d0d0c]/10 pb-4">
               <div>
-                <label htmlFor="req-zone" className="block text-sm font-medium text-slate-800">
+                <p className="elq-eyebrow">Emergency Intake</p>
+                <h2
+                  id="req-modal-title"
+                  className="mt-1.5 text-xl font-medium tracking-[-0.02em] text-[#0d0d0c]"
+                >
+                  Submit Emergency Relief Request
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowRequestModal(false)}
+                aria-label="Close relief request modal"
+                className="rounded-full p-2 text-[#737373] transition-colors hover:bg-[#f5f5f5] hover:text-[#0d0d0c]"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateRequest} className="mt-5 space-y-4">
+              <div>
+                <label htmlFor="req-zone" className="block text-xs font-medium uppercase tracking-wider text-[#525252]">
                   Affected Zone / Camp
                 </label>
                 <input
@@ -640,12 +679,12 @@ export default function App() {
                   value={zoneName}
                   onChange={(e) => setZoneName(e.target.value)}
                   placeholder="LB Nagar Relief Camp"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="elq-input"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="req-lat" className="block text-xs font-medium text-slate-700">
+                  <label htmlFor="req-lat" className="block text-xs font-medium uppercase tracking-wider text-[#525252]">
                     Latitude
                   </label>
                   <input
@@ -655,11 +694,11 @@ export default function App() {
                     required
                     value={lat}
                     onChange={(e) => setLat(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="elq-input"
                   />
                 </div>
                 <div>
-                  <label htmlFor="req-lng" className="block text-xs font-medium text-slate-700">
+                  <label htmlFor="req-lng" className="block text-xs font-medium uppercase tracking-wider text-[#525252]">
                     Longitude
                   </label>
                   <input
@@ -669,20 +708,20 @@ export default function App() {
                     required
                     value={lng}
                     onChange={(e) => setLng(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="elq-input"
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-2.5">
                 <div>
-                  <label htmlFor="req-sup" className="block text-xs font-medium text-slate-700">
+                  <label htmlFor="req-sup" className="block text-xs font-medium uppercase tracking-wider text-[#525252]">
                     Supply
                   </label>
                   <select
                     id="req-sup"
                     value={supplyType}
                     onChange={(e) => setSupplyType(e.target.value as SupplyCategory)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm"
+                    className="elq-input px-2.5"
                   >
                     <option value="water">Water</option>
                     <option value="medical">Medical</option>
@@ -692,7 +731,7 @@ export default function App() {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="req-qty" className="block text-xs font-medium text-slate-700">
+                  <label htmlFor="req-qty" className="block text-xs font-medium uppercase tracking-wider text-[#525252]">
                     Units
                   </label>
                   <input
@@ -702,18 +741,18 @@ export default function App() {
                     required
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm"
+                    className="elq-input px-2.5"
                   />
                 </div>
                 <div>
-                  <label htmlFor="req-sev" className="block text-xs font-medium text-slate-700">
+                  <label htmlFor="req-sev" className="block text-xs font-medium uppercase tracking-wider text-[#525252]">
                     Severity
                   </label>
                   <select
                     id="req-sev"
                     value={severity}
                     onChange={(e) => setSeverity(e.target.value as SeverityLevel)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm"
+                    className="elq-input px-2.5"
                   >
                     <option value="critical">Critical</option>
                     <option value="high">High</option>
@@ -722,7 +761,7 @@ export default function App() {
                 </div>
               </div>
               <div>
-                <label htmlFor="req-notes" className="block text-sm font-medium text-slate-800">
+                <label htmlFor="req-notes" className="block text-xs font-medium uppercase tracking-wider text-[#525252]">
                   Notes
                 </label>
                 <input
@@ -731,23 +770,27 @@ export default function App() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Urgent rations for 400 evacuees"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="elq-input"
                 />
               </div>
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowRequestModal(false)}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+                  className="elq-btn-outline px-5 py-2"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+                  className="elq-btn-dark group px-5 py-2"
                 >
                   Submit Request
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </button>
               </div>
             </form>

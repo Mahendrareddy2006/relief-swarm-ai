@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { AlertCircle, CheckCircle2, Lock, Mail, ShieldCheck, X } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Lock, Mail, X } from "lucide-react";
 import { supabase, supabaseConfigError } from "../services/supabase";
 
 interface SupabaseAuthModalProps {
@@ -72,28 +72,24 @@ export function SupabaseAuthModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="supabase-auth-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d0d0c]/55 p-4 backdrop-blur-sm"
     >
-      <div className="relative w-full max-w-md rounded-2xl border border-slate-800 bg-[#0b101b] p-6 text-slate-100 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <h2 id="supabase-auth-title" className="text-lg font-bold text-white">
-                {mode === "login" ? "Command Center Access" : "Create Operator Account"}
-              </h2>
-              <p className="text-xs text-slate-400">
-                Secured via Supabase Email &amp; Password Auth
-              </p>
-            </div>
+      <div className="relative w-full max-w-md rounded-2xl border border-[#0d0d0c]/12 bg-white p-7 text-[#0d0d0c] shadow-2xl">
+        <div className="flex items-start justify-between border-b border-[#0d0d0c]/10 pb-4">
+          <div>
+            <p className="elq-eyebrow">Operator Gate</p>
+            <h2
+              id="supabase-auth-title"
+              className="mt-1.5 text-2xl font-medium tracking-[-0.025em] text-[#0d0d0c]"
+            >
+              {mode === "login" ? "Enter Command Center" : "Create Operator Account"}
+            </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close authentication modal"
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+            className="rounded-full p-2 text-[#737373] transition-colors hover:bg-[#f5f5f5] hover:text-[#0d0d0c]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -102,12 +98,12 @@ export function SupabaseAuthModal({
         {supabaseConfigError && (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-500/40 bg-rose-950/50 p-3.5 text-xs text-rose-200"
+            className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-900"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
             <div>
-              <p className="font-semibold text-rose-100">Configuration Missing</p>
-              <p className="mt-0.5 text-rose-200/90">{supabaseConfigError}</p>
+              <p className="font-semibold">Configuration Missing</p>
+              <p className="mt-0.5 text-rose-800">{supabaseConfigError}</p>
             </div>
           </div>
         )}
@@ -115,7 +111,7 @@ export function SupabaseAuthModal({
         <div
           role="tablist"
           aria-label="Authentication mode"
-          className="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1"
+          className="mt-5 grid grid-cols-2 gap-1 rounded-full border border-[#0d0d0c]/10 bg-[#f5f5f5] p-1"
         >
           <button
             type="button"
@@ -125,10 +121,10 @@ export function SupabaseAuthModal({
               setMode("login");
               setError(null);
             }}
-            className={`rounded-lg py-2 text-xs font-semibold transition ${
+            className={`rounded-full py-2 text-xs font-medium transition-all ${
               mode === "login"
-                ? "bg-slate-800 text-white shadow-sm"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-[#0d0d0c] text-white shadow-sm"
+                : "text-[#525252] hover:text-[#0d0d0c]"
             }`}
           >
             Sign In
@@ -141,27 +137,27 @@ export function SupabaseAuthModal({
               setMode("signup");
               setError(null);
             }}
-            className={`rounded-lg py-2 text-xs font-semibold transition ${
+            className={`rounded-full py-2 text-xs font-medium transition-all ${
               mode === "signup"
-                ? "bg-slate-800 text-white shadow-sm"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-[#0d0d0c] text-white shadow-sm"
+                : "text-[#525252] hover:text-[#0d0d0c]"
             }`}
           >
             Sign Up
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
             <label
               htmlFor="sb-email"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+              className="block text-xs font-medium uppercase tracking-wider text-[#525252]"
             >
               Operator Email
             </label>
-            <div className="relative mt-1.5">
+            <div className="relative">
               <Mail
-                className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500"
+                className="pointer-events-none absolute left-3.5 top-4 h-4 w-4 text-[#737373]"
                 aria-hidden="true"
               />
               <input
@@ -172,7 +168,7 @@ export function SupabaseAuthModal({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="operator@reliefswarm.org"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none"
+                className="elq-input pl-10"
               />
             </div>
           </div>
@@ -180,13 +176,13 @@ export function SupabaseAuthModal({
           <div>
             <label
               htmlFor="sb-password"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+              className="block text-xs font-medium uppercase tracking-wider text-[#525252]"
             >
               Password
             </label>
-            <div className="relative mt-1.5">
+            <div className="relative">
               <Lock
-                className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500"
+                className="pointer-events-none absolute left-3.5 top-4 h-4 w-4 text-[#737373]"
                 aria-hidden="true"
               />
               <input
@@ -198,7 +194,7 @@ export function SupabaseAuthModal({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 6 characters"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none"
+                className="elq-input pl-10"
               />
             </div>
           </div>
@@ -206,9 +202,9 @@ export function SupabaseAuthModal({
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-rose-500/40 bg-rose-950/50 px-3 py-2.5 text-xs text-rose-200"
+              className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
               <span>{error}</span>
             </div>
           )}
@@ -217,10 +213,10 @@ export function SupabaseAuthModal({
             <div
               role="status"
               aria-live="polite"
-              className="flex items-start gap-2 rounded-xl border border-emerald-500/40 bg-emerald-950/50 px-3 py-2.5 text-xs text-emerald-200"
+              className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-950"
             >
               <CheckCircle2
-                className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
+                className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
                 aria-hidden="true"
               />
               <span>{notice}</span>
@@ -230,13 +226,17 @@ export function SupabaseAuthModal({
           <button
             type="submit"
             disabled={loading || Boolean(supabaseConfigError)}
-            className="magnetic-cta w-full rounded-xl bg-emerald-500 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
+            className="elq-btn-dark group w-full py-3"
           >
             {loading
               ? "Authenticating..."
               : mode === "login"
-              ? "Sign In & Enter Command Center"
+              ? "Sign In & Enter"
               : "Create Account & Enter"}
+            <ArrowRight
+              className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+              aria-hidden="true"
+            />
           </button>
         </form>
       </div>

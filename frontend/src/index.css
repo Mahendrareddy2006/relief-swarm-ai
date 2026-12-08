@@ -2,86 +2,133 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --elq-bg: #f5f5f5;
+  --elq-surface: #ffffff;
+  --elq-surface-subtle: #ebebea;
+  --elq-ink: #0d0d0c;
+  --elq-muted: #737373;
+  --elq-horizon: #7993a0;
+  --elq-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
+    background-color: var(--elq-bg);
+    color: var(--elq-ink);
+  }
+
+  body {
+    background-color: var(--elq-bg);
+    color: var(--elq-ink);
+    font-family: "Zalando Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.015em;
   }
 
   *:focus-visible {
-    outline: 2px solid #38bdf8;
-    outline-offset: 2px;
+    outline: 2px solid #0d0d0c;
+    outline-offset: 3px;
+  }
+
+  .dark-surface *:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
   }
 }
 
-@keyframes grid-pan {
-  0% {
-    background-position: 0 0;
+@layer components {
+  .elq-container {
+    @apply mx-auto w-full max-w-[82rem] px-5 sm:px-8 lg:px-12;
   }
-  100% {
-    background-position: 48px 48px;
+
+  .elq-eyebrow {
+    @apply text-xs font-medium uppercase tracking-[0.14em] text-[#737373];
+  }
+
+  .elq-card {
+    @apply rounded-2xl border border-[#0d0d0c]/10 bg-white transition-all duration-300;
+    transition-timing-function: var(--elq-ease);
+  }
+
+  .elq-btn-dark {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#0d0d0c] px-6 py-3 text-sm font-medium tracking-[-0.01em] text-white transition-all duration-300 hover:bg-[#262624] disabled:cursor-not-allowed disabled:opacity-50;
+    transition-timing-function: var(--elq-ease);
+  }
+
+  .elq-btn-light {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium tracking-[-0.01em] text-[#0d0d0c] transition-all duration-300 hover:bg-[#e7e7e5] disabled:cursor-not-allowed disabled:opacity-50;
+    transition-timing-function: var(--elq-ease);
+  }
+
+  .elq-btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-[#0d0d0c]/20 bg-transparent px-5 py-2.5 text-sm font-medium tracking-[-0.01em] text-[#0d0d0c] transition-all duration-300 hover:border-[#0d0d0c] hover:bg-[#0d0d0c]/5 disabled:cursor-not-allowed disabled:opacity-50;
+    transition-timing-function: var(--elq-ease);
+  }
+
+  .elq-btn-outline-light {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-transparent px-5 py-2.5 text-sm font-medium tracking-[-0.01em] text-white transition-all duration-300 hover:border-white hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50;
+    transition-timing-function: var(--elq-ease);
+  }
+
+  .elq-input {
+    @apply mt-1.5 w-full rounded-xl border border-[#0d0d0c]/15 bg-[#f5f5f5]/60 px-3.5 py-2.5 text-sm text-[#0d0d0c] placeholder-[#737373] transition-colors duration-200 focus:border-[#0d0d0c] focus:bg-white focus:outline-none;
   }
 }
 
-@keyframes aurora-float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.55;
+/* Eloqwnt signature hover-dimming row list */
+.elq-list .elq-row {
+  transition: color 300ms var(--elq-ease), border-color 300ms var(--elq-ease);
+}
+
+@media (hover: hover) {
+  .elq-list:hover .elq-row {
+    color: rgba(13, 13, 12, 0.24);
   }
-  50% {
-    transform: translate3d(24px, -18px, 0) scale(1.06);
-    opacity: 0.8;
+  .elq-list:hover .elq-row:hover {
+    color: #0d0d0c;
   }
 }
 
-@keyframes ticker-shimmer {
-  0% {
-    transform: translateX(-120%);
+.elq-row .elq-row-title {
+  transition: transform 450ms var(--elq-ease);
+}
+
+.elq-row:hover .elq-row-title,
+.elq-row[aria-pressed="true"] .elq-row-title {
+  transform: translateX(14px);
+}
+
+/* Eloqwnt signature card grid focus & perspective lift */
+.elq-field .elq-tile {
+  transition: opacity 420ms var(--elq-ease), transform 550ms var(--elq-ease), border-color 300ms ease;
+}
+
+@media (hover: hover) {
+  .elq-field:hover .elq-tile:not(:hover) {
+    opacity: 0.45;
   }
-  100% {
-    transform: translateX(220%);
+  .elq-tile:hover {
+    transform: translateY(-4px);
+    border-color: rgba(13, 13, 12, 0.24);
   }
 }
 
-.editorial-grid-bg {
+/* Atmospheric horizon bridge (Hero -> Warm Neutral Canvas) */
+.elq-horizon-bridge {
+  background: linear-gradient(180deg, #7993a0 0%, #f5f5f5 38%);
+}
+
+/* Subtle architectural dot/grid texture for dark monolith sections */
+.elq-architectural-grid {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
-  background-size: 48px 48px;
-  animation: grid-pan 28s linear infinite;
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
-.aurora-blob {
-  animation: aurora-float 14s ease-in-out infinite;
-}
-
-.magnetic-cta {
-  position: relative;
-  overflow: hidden;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
-}
-
-.magnetic-cta:hover:not(:disabled) {
-  transform: translateY(-2px);
-}
-
-.magnetic-cta::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 45%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.22),
-    transparent
-  );
-  transform: translateX(-120%);
-  pointer-events: none;
-}
-
-.magnetic-cta:hover::after {
-  animation: ticker-shimmer 0.85s ease forwards;
+.elq-reveal {
+  transition: opacity 700ms var(--elq-ease), transform 700ms var(--elq-ease);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -89,14 +136,13 @@
     scroll-behavior: auto;
   }
 
-  .editorial-grid-bg,
-  .aurora-blob,
-  .magnetic-cta::after {
-    animation: none !important;
-  }
-
-  .magnetic-cta,
-  .reveal-block {
+  .elq-row .elq-row-title,
+  .elq-field .elq-tile,
+  .elq-reveal,
+  .elq-btn-dark,
+  .elq-btn-light,
+  .elq-btn-outline,
+  .elq-btn-outline-light {
     transition: none !important;
     transform: none !important;
   }

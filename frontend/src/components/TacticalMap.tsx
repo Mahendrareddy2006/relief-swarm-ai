@@ -39,47 +39,48 @@ export function TacticalMap({
   return (
     <section
       aria-label="Live Tactical Hazard and Safe Route Map"
-      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+      className="elq-card p-6 sm:p-7"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-5 flex flex-col justify-between gap-4 border-b border-[#0d0d0c]/10 pb-5 md:flex-row md:items-end">
         <div>
-          <h2 className="text-base font-bold text-slate-900">
+          <p className="elq-eyebrow">Spatial Telemetry</p>
+          <h2 className="mt-1.5 text-xl font-medium tracking-[-0.02em] text-[#0d0d0c] sm:text-2xl">
             Tactical Corridor &amp; Hazard Avoidance Map
           </h2>
-          <p className="text-xs text-slate-600">
-            Real-time view of regional suppliers, active flood/storm zones, vehicles, and AI-routed safe corridors.
+          <p className="mt-1 text-xs text-[#525252] sm:text-sm">
+            Real-time view of regional suppliers, active flood zones, rescue fleet, and AI-routed safe corridors.
           </p>
         </div>
-        <div className="flex flex-wrap gap-3 text-xs font-medium text-slate-700">
+
+        <div className="flex flex-wrap gap-4 text-xs font-medium text-[#525252]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-500" /> Flood/Hazard
+            <span className="h-2.5 w-2.5 rounded-full bg-[#d9534f]" aria-hidden="true" /> Flood/Hazard
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" /> Supplier
+            <span className="h-2.5 w-2.5 rounded-full bg-[#3d8b6e]" aria-hidden="true" /> Supplier
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-500" /> Relief Zone
+            <span className="h-2.5 w-2.5 rounded-full bg-[#d99b26]" aria-hidden="true" /> Relief Zone
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-blue-600" /> Safe Route
+            <span className="h-2.5 w-2.5 rounded-full bg-[#7993a0]" aria-hidden="true" /> Safe Route
           </span>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-950">
+      <div className="overflow-hidden rounded-xl border border-[#0d0d0c]/12 bg-[#0d0d0c]">
         <svg
           viewBox="0 0 800 400"
           role="img"
           aria-label="Regional emergency supply map showing hazard zones and safe delivery routes"
-          className="h-72 w-full sm:h-80"
+          className="h-72 w-full sm:h-80 lg:h-96"
         >
-          {/* Subtle tactical grid */}
           <defs>
             <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
               <path
                 d="M 40 0 L 0 0 0 40"
                 fill="none"
-                stroke="#1e293b"
+                stroke="rgba(255,255,255,0.06)"
                 strokeWidth="1"
               />
             </pattern>
@@ -96,18 +97,18 @@ export function TacticalMap({
                   cx={cx}
                   cy={cy}
                   r={r}
-                  fill="rgba(244, 63, 94, 0.22)"
-                  stroke="#f43f5e"
-                  strokeWidth="2"
+                  fill="rgba(217, 83, 79, 0.16)"
+                  stroke="#d9534f"
+                  strokeWidth="1.75"
                   strokeDasharray="5 4"
                 />
                 <text
                   x={cx}
                   y={cy - r - 6}
                   textAnchor="middle"
-                  fill="#fda4af"
+                  fill="#f3b6b4"
                   fontSize="11"
-                  fontWeight="600"
+                  fontWeight="500"
                 >
                   {h.name} ({h.radius_km} km)
                 </text>
@@ -125,8 +126,8 @@ export function TacticalMap({
                 <polyline
                   points={pts}
                   fill="none"
-                  stroke={d.hazard_avoided ? "#38bdf8" : "#60a5fa"}
-                  strokeWidth="3"
+                  stroke={d.hazard_avoided ? "#e0f07d" : "#7993a0"}
+                  strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
@@ -140,20 +141,20 @@ export function TacticalMap({
             return (
               <g key={s.id}>
                 <rect
-                  x={x - 6}
-                  y={y - 6}
-                  width="12"
-                  height="12"
-                  rx="3"
-                  fill="#10b981"
-                  stroke="#ecfdf5"
+                  x={x - 5.5}
+                  y={y - 5.5}
+                  width="11"
+                  height="11"
+                  rx="2.5"
+                  fill="#3d8b6e"
+                  stroke="#f5f5f5"
                   strokeWidth="1.5"
                 />
                 <text
                   x={x}
                   y={y + 18}
                   textAnchor="middle"
-                  fill="#a7f3d0"
+                  fill="#b8ddd0"
                   fontSize="10"
                 >
                   {s.city} ({s.supply_type})
@@ -170,18 +171,18 @@ export function TacticalMap({
                 <circle
                   cx={x}
                   cy={y}
-                  r="7"
-                  fill={r.status === "dispatched" ? "#3b82f6" : "#f59e0b"}
+                  r="6.5"
+                  fill={r.status === "dispatched" ? "#7993a0" : "#d99b26"}
                   stroke="#ffffff"
-                  strokeWidth="2"
+                  strokeWidth="1.75"
                 />
                 <text
                   x={x}
                   y={y - 12}
                   textAnchor="middle"
-                  fill="#fde68a"
+                  fill="#f5e1b8"
                   fontSize="10"
-                  fontWeight="600"
+                  fontWeight="500"
                 >
                   {r.zone_name}
                 </text>
@@ -197,8 +198,8 @@ export function TacticalMap({
                 key={v.id}
                 cx={x}
                 cy={y}
-                r="4"
-                fill={v.status === "available" ? "#e2e8f0" : "#38bdf8"}
+                r="3.8"
+                fill={v.status === "available" ? "#f5f5f5" : "#e0f07d"}
               />
             );
           })}
