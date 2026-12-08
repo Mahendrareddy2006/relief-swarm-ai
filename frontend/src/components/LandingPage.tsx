@@ -1,6 +1,14 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, Menu, X } from "lucide-react";
 import { swarmApi } from "../api/client";
+import { InteractiveMatrix } from "./InteractiveMatrix";
+import {
+  ArrowSwap,
+  MagneticWrap,
+  Reveal,
+  ScrubbedHeading,
+  SlotRollText,
+} from "./MotionPrimitives";
 
 interface LandingPageProps {
   onOpenAuth: (mode: "login" | "signup") => void;
@@ -87,55 +95,70 @@ const PROOF_CARDS = [
   },
 ] as const;
 
-function Reveal({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState(false);
+const MARQUEE_NODES = [
+  "DECCAN AQUA HUB · SECUNDERABAD",
+  "APOLLO MEDSUPPLY · BANJARA HILLS",
+  "TELANGANA RATION CENTER · UPPAL",
+  "GRIDSAFE POWER · MADHAPUR",
+  "RAPIDSHELTER · SHAMSHABAD",
+  "RESCUE-TRUCK-01 · STANDBY",
+  "MED-VAN-04 · COLD CHAIN",
+  "HEAVY-CARGO-07 · HIGH CLEARANCE",
+  "AIR-DRONE-02 · RAPID DROP",
+] as const;
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      setVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      className={`elq-reveal ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
+const DISPATCH_STORIES = [
+  {
+    tag: "FLASH FLOOD AVOIDANCE",
+    metric: "3.5 km Detour",
+    quote:
+      "Musi River Surge flagged in real time — Safe Route Agent synthesized a +1.5 km northern bypass before dispatch.",
+    author: "Safe Route & Fleet Agent",
+  },
+  {
+    tag: "COLD-CHAIN MEDICAL",
+    metric: "250 Units",
+    quote:
+      "Apollo MedSupply paired with MED-VAN-04 for insulin cold-pack delivery into Kukatpally Community Shelter.",
+    author: "Supplier & Inventory Agent",
+  },
+  {
+    tag: "GEMINI TACTICAL BRIEF",
+    metric: "14 min ETA",
+    quote:
+      "Every coordinated order includes an auditable AI dispatch rationale, waypoint array, and atomic stock deduction.",
+    author: "Dispatch & Coordination Agent",
+  },
+  {
+    tag: "CONTINUOUS SENSING",
+    metric: "15s Polling",
+    quote:
+      "Open-Meteo weather and USGS seismic feeds stream continuously into the command loop with zero blind spots.",
+    author: "Weather & Hazard Monitor",
+  },
+] as const;
 
 export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
   const [selectedStage, setSelectedStage] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolledPastHero, setScrolledPastHero] = useState(false);
   const [ticker, setTicker] = useState<TelemetryTicker>({
     weatherText: "Hyderabad Corridor · Syncing Open-Meteo",
     seismicText: "USGS Feed · Connecting",
     live: false,
   });
+
+  const dragRef = useRef<HTMLDivElement | null>(null);
+  const dragState = useRef({ active: false, startX: 0, scrollLeft: 0 });
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolledPastHero(window.scrollY > window.innerHeight * 0.55);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -174,11 +197,32 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
     };
   }, []);
 
+  const handleDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = dragRef.current;
+    if (!el) return;
+    dragState.current = {
+      active: true,
+      startX: e.pageX - el.offsetLeft,
+      scrollLeft: el.scrollLeft,
+    };
+  };
+
+  const handleDragMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = dragRef.current;
+    if (!el || !dragState.current.active) return;
+    const x = e.pageX - el.offsetLeft;
+    el.scrollLeft = dragState.current.scrollLeft - (x - dragState.current.startX) * 1.25;
+  };
+
+  const handleDragEnd = () => {
+    dragState.current.active = false;
+  };
+
   const activeStage = AGENT_STAGES[selectedStage];
 
   return (
     <div className="min-h-screen bg-[#f5f5f5] text-[#0d0d0c] selection:bg-[#0d0d0c] selection:text-white">
-      {/* Eloqwnt-style adaptive floating header */}
+      {/* Eloqwnt-style adaptive floating header with scroll-triggered morph */}
       <header className="fixed inset-x-0 top-0 z-40 mix-blend-difference text-white">
         <div className="elq-container flex h-20 items-center justify-between">
           <a
@@ -191,44 +235,52 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
               <span className="h-2 w-2 rounded-full border border-white" />
               <span className="h-2 w-2 bg-white" />
             </span>
-            <span>ReliefSwarm</span>
+            <span
+              className={`transition-all duration-500 ease-editorial ${
+                scrolledPastHero ? "max-w-0 overflow-hidden opacity-0" : "max-w-xs opacity-100"
+              }`}
+            >
+              ReliefSwarm
+            </span>
           </a>
 
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-10 text-sm font-normal tracking-[-0.015em] text-white md:flex"
+            className={`hidden items-center gap-10 text-sm font-normal tracking-[-0.015em] text-white transition-all duration-500 ease-editorial md:flex ${
+              scrolledPastHero
+                ? "pointer-events-none -translate-y-2 opacity-0"
+                : "translate-y-0 opacity-100"
+            }`}
           >
-            <a href="#mandate" className="transition-opacity duration-200 hover:opacity-65">
-              Mandate
-            </a>
-            <a href="#capabilities" className="transition-opacity duration-200 hover:opacity-65">
-              Agents
-            </a>
-            <a href="#architecture" className="transition-opacity duration-200 hover:opacity-65">
-              Architecture
-            </a>
-            <a href="#method" className="transition-opacity duration-200 hover:opacity-65">
-              Method
-            </a>
-            <a href="#access" className="transition-opacity duration-200 hover:opacity-65">
-              Access
-            </a>
+            {[
+              { href: "#mandate", label: "Mandate" },
+              { href: "#capabilities", label: "Agents" },
+              { href: "#architecture", label: "Architecture" },
+              { href: "#method", label: "Method" },
+              { href: "#access", label: "Access" },
+            ].map((item) => (
+              <a key={item.href} href={item.href} className="group py-1">
+                <SlotRollText text={item.label} />
+              </a>
+            ))}
           </nav>
 
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => onOpenAuth("login")}
-              className="hidden items-center gap-1.5 rounded-full border border-white/40 px-4 py-1.5 text-sm font-medium tracking-[-0.01em] text-white transition-colors duration-200 hover:bg-white hover:text-[#0d0d0c] md:inline-flex"
+              className="group hidden items-center gap-2 rounded-full border border-white/40 px-4 py-1.5 text-sm font-medium tracking-[-0.01em] text-white transition-colors duration-300 hover:bg-white hover:text-[#0d0d0c] md:inline-flex"
             >
-              Sign In
+              <SlotRollText text={scrolledPastHero ? "Enter Console" : "Sign In"} />
             </button>
             <button
               type="button"
               onClick={() => setMobileMenuOpen((open) => !open)}
               aria-expanded={mobileMenuOpen}
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/40 px-3.5 py-1.5 text-xs font-medium text-white md:hidden"
+              className={`inline-flex items-center gap-1.5 rounded-full border border-white/40 px-3.5 py-1.5 text-xs font-medium text-white transition-opacity ${
+                scrolledPastHero ? "inline-flex" : "md:hidden"
+              }`}
             >
               {mobileMenuOpen ? (
                 <>
@@ -244,15 +296,18 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
         </div>
       </header>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Full-Screen Editorial Menu Overlay (Mobile + Scrolled Menu Trigger) */}
       {mobileMenuOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Mobile navigation"
-          className="dark-surface fixed inset-0 z-30 flex flex-col justify-between bg-[#0d0d0c] px-6 pb-10 pt-28 text-white md:hidden"
+          aria-label="Site navigation"
+          className="dark-surface fixed inset-0 z-30 flex flex-col justify-between bg-[#0d0d0c] px-6 pb-12 pt-28 text-white sm:px-12"
         >
-          <nav aria-label="Mobile sections" className="flex flex-col border-t border-white/10">
+          <nav
+            aria-label="Full screen navigation"
+            className="elq-container group/list flex flex-col border-t border-white/10"
+          >
             {[
               { href: "#mandate", label: "Mandate" },
               { href: "#capabilities", label: "01–04 Agents" },
@@ -264,24 +319,24 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="border-b border-white/10 py-4 text-2xl font-medium tracking-[-0.02em] text-white"
+                className="border-b border-white/10 py-5 text-3xl font-medium tracking-[-0.025em] text-white transition-colors duration-300 group-hover/list:text-white/30 hover:!text-white sm:text-4xl"
               >
                 {item.label}
               </a>
             ))}
           </nav>
 
-          <div className="space-y-3">
+          <div className="elq-container flex flex-wrap gap-3">
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 onOpenAuth("login");
               }}
-              className="elq-btn-light w-full"
+              className="elq-btn-light group"
             >
-              Enter Command Center
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <SlotRollText text="Enter Command Center" />
+              <ArrowSwap />
             </button>
             <button
               type="button"
@@ -289,94 +344,103 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
                 setMobileMenuOpen(false);
                 onOpenAuth("signup");
               }}
-              className="elq-btn-outline-light w-full"
+              className="elq-btn-outline-light"
             >
-              Create Operator Account
+              Create Operator Profile
             </button>
           </div>
         </div>
       )}
 
       <main id="top">
-        {/* Section 1: Full-Viewport Atmospheric Hero */}
+        {/* Section 1: Multi-Layer Aurora + Grain Atmospheric Hero */}
         <section
           aria-label="Hero overview"
-          className="dark-surface relative flex min-h-[92vh] w-full flex-col justify-end overflow-hidden bg-[#0d0d0c] pb-14 pt-32 text-white md:pb-24"
+          className="dark-surface elq-hero-stage relative flex min-h-[94vh] w-full flex-col justify-end overflow-hidden pb-14 pt-32 text-white md:pb-20"
         >
-          {/* Calm atmospheric slate-blue horizon glow */}
+          <div aria-hidden="true" className="elq-aurora-layer-a pointer-events-none absolute inset-0" />
+          <div aria-hidden="true" className="elq-aurora-layer-b pointer-events-none absolute inset-0" />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] opacity-55"
-            style={{
-              background:
-                "radial-gradient(ellipse 85% 70% at 50% 100%, rgba(121, 147, 160, 0.55) 0%, rgba(13, 13, 12, 0) 72%)",
-            }}
+            className="elq-aurora-orb pointer-events-none absolute -top-24 left-0 h-[62vmax] w-[62vmax] rounded-full"
           />
+          <div aria-hidden="true" className="elq-grain-overlay pointer-events-none absolute inset-0" />
 
           <div className="elq-container relative z-10">
-            <div className="mb-8 inline-flex max-w-full flex-wrap items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs text-[#d4d4d4] backdrop-blur-sm">
+            <div className="mb-8 inline-flex max-w-full flex-wrap items-center gap-2.5 rounded-full border border-white/20 bg-[#0d0d0c]/35 px-4 py-1.5 text-xs text-white/90 backdrop-blur-md">
               <span
                 className={`h-2 w-2 rounded-full ${
-                  ticker.live ? "bg-[#e0f07d]" : "bg-[#7993a0]"
+                  ticker.live ? "animate-pulse bg-[#e0f07d]" : "bg-white/60"
                 }`}
                 aria-hidden="true"
               />
               <span className="font-mono text-[11px] uppercase tracking-wider text-white">
                 Live Feed
               </span>
-              <span className="text-white/30" aria-hidden="true">
+              <span className="text-white/40" aria-hidden="true">
                 /
               </span>
               <span className="truncate">{ticker.weatherText}</span>
-              <span className="hidden text-white/30 sm:inline" aria-hidden="true">
+              <span className="hidden text-white/40 sm:inline" aria-hidden="true">
                 ·
               </span>
-              <span className="hidden truncate text-[#a2a4a6] sm:inline">
+              <span className="hidden truncate text-white/75 sm:inline">
                 {ticker.seismicText}
               </span>
             </div>
 
-            <p className="mb-4 text-sm font-medium tracking-[-0.01em] text-[#a2a4a6]">
+            <p className="mb-4 text-sm font-medium tracking-[-0.01em] text-white/80">
               Autonomous emergency response &amp; supply chain swarm
             </p>
 
-            <h1 className="max-w-4xl text-4xl font-medium leading-[1.1] tracking-[-0.035em] text-white sm:text-6xl lg:text-[5rem] lg:leading-[1.08]">
+            <h1 className="max-w-4xl text-4xl font-medium leading-[1.08] tracking-[-0.035em] text-white sm:text-6xl lg:text-[5rem]">
               Autonomous relief. Zero blind spots.
             </h1>
 
-            <div className="mt-8 flex flex-col justify-between gap-8 border-t border-white/10 pt-8 md:flex-row md:items-end">
-              <p className="max-w-xl text-base leading-relaxed text-[#d4d4d4] sm:text-lg">
+            <div className="mt-8 flex flex-col justify-between gap-8 border-t border-white/20 pt-8 md:flex-row md:items-end">
+              <p className="max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
                 Four coordinated AI agents monitor live flood &amp; seismic hazards, rank
                 regional relief stock, and route emergency vehicles safely around blocked
                 corridors.
               </p>
 
               <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => onOpenAuth("login")}
-                  className="elq-btn-light group"
+                <MagneticWrap strength={7}>
+                  <button
+                    type="button"
+                    onClick={() => onOpenAuth("login")}
+                    className="elq-btn-light group"
+                  >
+                    <SlotRollText text="Enter Command Center" />
+                    <ArrowSwap />
+                  </button>
+                </MagneticWrap>
+                <MagneticWrap strength={5}>
+                  <button
+                    type="button"
+                    onClick={() => onOpenAuth("signup")}
+                    className="elq-btn-outline-light group"
+                  >
+                    <SlotRollText text="Create Profile" />
+                  </button>
+                </MagneticWrap>
+                <a
+                  href="#mandate"
+                  className="group ml-2 hidden items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-white/80 hover:text-white lg:inline-flex"
                 >
-                  Enter Command Center
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+                  Explore
+                  <ArrowDown
+                    className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-y-1"
                     aria-hidden="true"
                   />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenAuth("signup")}
-                  className="elq-btn-outline-light"
-                >
-                  Create Account
-                </button>
+                </a>
               </div>
             </div>
 
             {configError && (
               <p
                 role="alert"
-                className="mt-5 inline-flex items-center rounded-xl border border-amber-300/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-200"
+                className="mt-5 inline-flex items-center rounded-xl border border-amber-300/30 bg-amber-500/15 px-4 py-2 text-xs text-amber-100"
               >
                 {configError}
               </p>
@@ -384,7 +448,26 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
           </div>
         </section>
 
-        {/* Section 2: Editorial Thesis ("Swarm Mandate") */}
+        {/* Infinite Telemetry & Network Marquee */}
+        <div
+          aria-label="Active relief hubs and rescue fleet"
+          className="elq-marquee-wrap overflow-hidden border-y border-[#0d0d0c]/10 bg-[#f5f5f5] py-4"
+        >
+          <div className="elq-marquee-track font-mono text-xs uppercase tracking-[0.16em] text-[#525252]">
+            {[0, 1].map((dup) => (
+              <ul key={dup} aria-hidden={dup === 1} className="flex items-center gap-10 pr-10">
+                {MARQUEE_NODES.map((node) => (
+                  <li key={`${dup}-${node}`} className="flex items-center gap-10 whitespace-nowrap">
+                    <span>{node}</span>
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#0d0d0c]/30" />
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+
+        {/* Section 2: Scroll-Scrubbed Editorial Thesis ("Swarm Mandate") */}
         <section
           id="mandate"
           aria-label="Swarm mandate"
@@ -400,9 +483,10 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
                   </p>
                 </div>
                 <div className="md:col-span-8">
-                  <h2 className="text-3xl font-medium leading-[1.15] tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl lg:text-[3.25rem]">
-                    In active flood and storm zones, dispatch blind spots cost lives.
-                  </h2>
+                  <ScrubbedHeading
+                    text="In active flood and storm zones, dispatch blind spots cost lives."
+                    className="text-3xl font-medium leading-[1.15] tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl lg:text-[3.25rem]"
+                  />
                   <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#525252] sm:text-lg">
                     ReliefSwarm replaces fragmented spreadsheets and manual routing with one
                     auditable swarm loop: scanning real-time environmental risk, pairing
@@ -415,7 +499,7 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
           </div>
         </section>
 
-        {/* Section 3: Atmospheric Horizon Bridge + Signature Hover-Dimming Capabilities List */}
+        {/* Section 3: Atmospheric Horizon Bridge + Interactive Hover-Dimming Capabilities */}
         <section
           id="capabilities"
           aria-label="Swarm agent capabilities"
@@ -428,12 +512,13 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
                   <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#0d0d0c]/70">
                     Across every corridor
                   </p>
-                  <h2 className="mt-3 text-3xl font-medium leading-[1.12] tracking-[-0.03em] text-[#0d0d0c] sm:text-5xl">
-                    Four specialized agents.
-                  </h2>
+                  <ScrubbedHeading
+                    text="Four specialized agents."
+                    className="mt-3 text-3xl font-medium leading-[1.12] tracking-[-0.03em] text-[#0d0d0c] sm:text-5xl"
+                  />
                 </div>
                 <p className="max-w-md text-sm leading-relaxed text-[#404040] sm:text-base">
-                  Select or hover any stage to inspect how distress requests become verified,
+                  Hover or select any stage to inspect how distress requests become verified,
                   hazard-free relief dispatches.
                 </p>
               </div>
@@ -467,9 +552,12 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
                   })}
                 </div>
 
-                {/* Editorial Protocol Inspector Card */}
+                {/* Live Protocol Inspector Card */}
                 <div className="lg:col-span-5">
-                  <div className="elq-card flex h-full flex-col justify-between p-7 sm:p-8">
+                  <div
+                    key={activeStage.code}
+                    className="elq-card elq-tab-panel flex h-full flex-col justify-between p-7 sm:p-8"
+                  >
                     <div>
                       <div className="flex items-center justify-between border-b border-[#0d0d0c]/10 pb-4">
                         <span className="font-mono text-xs uppercase tracking-widest text-[#737373]">
@@ -497,9 +585,10 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
                       <button
                         type="button"
                         onClick={() => onOpenAuth("login")}
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0d0d0c] transition-opacity hover:opacity-70"
+                        className="group inline-flex items-center gap-2 text-sm font-medium text-[#0d0d0c]"
                       >
-                        Open Console <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        <SlotRollText text="Open Console" />
+                        <ArrowSwap />
                       </button>
                     </div>
                   </div>
@@ -509,7 +598,7 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
           </div>
         </section>
 
-        {/* Section 4: Selected Architecture Proof Grid */}
+        {/* Section 4: Selected Architecture Proof Grid + Drag-to-Scroll Dispatch Track */}
         <section
           id="architecture"
           aria-label="Operational architecture"
@@ -520,18 +609,21 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
               <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <p className="elq-eyebrow">System architecture</p>
-                  <h2 className="mt-3 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl">
-                    Built for real-time reliability.
-                  </h2>
+                  <ScrubbedHeading
+                    text="Built for real-time reliability."
+                    className="mt-3 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl"
+                  />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onOpenAuth("login")}
-                  className="elq-btn-outline"
-                >
-                  Inspect Live Dashboard
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
+                <MagneticWrap strength={5}>
+                  <button
+                    type="button"
+                    onClick={() => onOpenAuth("login")}
+                    className="elq-btn-outline group"
+                  >
+                    <SlotRollText text="Inspect Live Dashboard" />
+                    <ArrowSwap />
+                  </button>
+                </MagneticWrap>
               </div>
 
               <div className="elq-field grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -563,32 +655,77 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
                 ))}
               </div>
             </Reveal>
+
+            {/* Horizontal Drag-to-Scroll Dispatch Track (inspired by Eloqwnt Testimonials track) */}
+            <div className="mt-16">
+              <div className="mb-5 flex items-center justify-between">
+                <p className="elq-eyebrow">Field Dispatch Highlights</p>
+                <span className="text-xs text-[#737373]">Drag or scroll horizontally →</span>
+              </div>
+              <div
+                ref={dragRef}
+                onPointerDown={handleDragStart}
+                onPointerMove={handleDragMove}
+                onPointerUp={handleDragEnd}
+                onPointerLeave={handleDragEnd}
+                className="scrollbar-none flex cursor-grab gap-4 overflow-x-auto pb-2 active:cursor-grabbing select-none"
+              >
+                {DISPATCH_STORIES.map((story) => (
+                  <article
+                    key={story.tag}
+                    className="elq-card min-w-[280px] max-w-[340px] shrink-0 p-6 sm:min-w-[330px]"
+                  >
+                    <div className="flex items-center justify-between border-b border-[#0d0d0c]/10 pb-3">
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#737373]">
+                        {story.tag}
+                      </span>
+                      <span className="rounded-full bg-[#f5f5f5] px-2.5 py-0.5 text-xs font-medium text-[#0d0d0c]">
+                        {story.metric}
+                      </span>
+                    </div>
+                    <p className="mt-4 text-sm leading-relaxed text-[#0d0d0c]">
+                      &ldquo;{story.quote}&rdquo;
+                    </p>
+                    <p className="mt-4 text-xs font-medium text-[#737373]">{story.author}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* Section 5: Dark Contrast Monolith ("Method") */}
+        {/* Section 5: Dark Contrast Monolith with Pointer-Reactive Matrix Grid */}
         <section
           id="method"
           aria-label="Swarm execution method"
           className="dark-surface relative overflow-hidden bg-[#0d0d0c] py-24 text-white md:py-36"
         >
-          <div
-            aria-hidden="true"
-            className="elq-architectural-grid pointer-events-none absolute inset-0 opacity-60"
-          />
-
           <div className="elq-container relative z-10">
             <Reveal>
-              <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#a2a4a6]">
-                Swarm Method
-              </p>
-              <h2 className="mt-4 max-w-4xl text-3xl font-medium leading-[1.12] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.75rem]">
-                Turning live hazard telemetry into verified delivery routes.
-              </h2>
-              <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#a2a4a6] sm:text-lg">
-                Every relief request passes through four deterministic and AI-assisted
-                verification stages before inventory is deducted or a vehicle is dispatched.
-              </p>
+              <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+                <div className="lg:col-span-7">
+                  <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#a2a4a6]">
+                    Swarm Method
+                  </p>
+                  <ScrubbedHeading
+                    dark
+                    text="Turning live hazard telemetry into verified delivery routes."
+                    className="mt-4 text-3xl font-medium leading-[1.12] tracking-[-0.03em] text-white sm:text-5xl"
+                  />
+                  <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#a2a4a6] sm:text-lg">
+                    Every relief request passes through four deterministic and AI-assisted
+                    verification stages before inventory is deducted or a vehicle is dispatched.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 lg:col-span-5">
+                  <div className="mb-3 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#a2a4a6]">
+                    <span>Corridor Sensor Grid</span>
+                    <span className="text-[#e0f07d]">Hover to probe</span>
+                  </div>
+                  <InteractiveMatrix />
+                </div>
+              </div>
 
               <div className="mt-14 grid grid-cols-1 gap-8 border-t border-white/15 pt-10 sm:grid-cols-2 lg:grid-cols-4">
                 {[
@@ -622,17 +759,16 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
               </div>
 
               <div className="mt-12">
-                <button
-                  type="button"
-                  onClick={() => onOpenAuth("login")}
-                  className="elq-btn-light group"
-                >
-                  Launch Command Center
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </button>
+                <MagneticWrap strength={6}>
+                  <button
+                    type="button"
+                    onClick={() => onOpenAuth("login")}
+                    className="elq-btn-light group"
+                  >
+                    <SlotRollText text="Launch Command Center" />
+                    <ArrowSwap />
+                  </button>
+                </MagneticWrap>
               </div>
             </Reveal>
           </div>
@@ -648,17 +784,18 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
             <Reveal>
               <div className="mb-12 max-w-2xl">
                 <p className="elq-eyebrow">Operator access</p>
-                <h2 className="mt-3 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-5xl">
-                  Two ways to enter.
-                </h2>
+                <ScrubbedHeading
+                  text="Two ways to enter."
+                  className="mt-3 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-5xl"
+                />
                 <p className="mt-4 text-base text-[#525252]">
                   Authenticate via Supabase Email &amp; Password to unlock the tactical map,
-                  live telemetry, and role-gated dispatch controls.
+                  your operator profile, live telemetry, and role-gated dispatch controls.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                <div className="elq-card flex flex-col justify-between p-8 sm:p-10">
+              <div className="elq-field grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div className="elq-tile elq-card flex flex-col justify-between p-8 sm:p-10">
                   <div>
                     <span className="font-mono text-xs uppercase tracking-widest text-[#737373]">
                       Existing Operator
@@ -672,41 +809,43 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
                     </p>
                   </div>
                   <div className="mt-8">
-                    <button
-                      type="button"
-                      onClick={() => onOpenAuth("login")}
-                      className="elq-btn-dark group"
-                    >
-                      Sign In
-                      <ArrowRight
-                        className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-                        aria-hidden="true"
-                      />
-                    </button>
+                    <MagneticWrap strength={5}>
+                      <button
+                        type="button"
+                        onClick={() => onOpenAuth("login")}
+                        className="elq-btn-dark group"
+                      >
+                        <SlotRollText text="Sign In" />
+                        <ArrowSwap />
+                      </button>
+                    </MagneticWrap>
                   </div>
                 </div>
 
-                <div className="elq-card flex flex-col justify-between bg-[#ebebea]/60 p-8 sm:p-10">
+                <div className="elq-tile elq-card flex flex-col justify-between bg-[#ebebea]/60 p-8 sm:p-10">
                   <div>
                     <span className="font-mono text-xs uppercase tracking-widest text-[#737373]">
                       New Deployment Team
                     </span>
                     <h3 className="mt-3 text-2xl font-medium tracking-[-0.02em] text-[#0d0d0c]">
-                      Register Operator Account
+                      Create Operator Profile
                     </h3>
                     <p className="mt-3 text-sm leading-relaxed text-[#525252]">
-                      Create a new Supabase email/password account for instant entry into the
-                      command center, with backend RBAC roles inside for write actions.
+                      Register with your name, organization, operational title, and station so
+                      your profile appears directly inside your Command Center dashboard.
                     </p>
                   </div>
                   <div className="mt-8">
-                    <button
-                      type="button"
-                      onClick={() => onOpenAuth("signup")}
-                      className="elq-btn-outline"
-                    >
-                      Create Account
-                    </button>
+                    <MagneticWrap strength={5}>
+                      <button
+                        type="button"
+                        onClick={() => onOpenAuth("signup")}
+                        className="elq-btn-outline group"
+                      >
+                        <SlotRollText text="Create Profile" />
+                        <ArrowSwap />
+                      </button>
+                    </MagneticWrap>
                   </div>
                 </div>
               </div>
@@ -722,26 +861,26 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
           <div className="elq-container flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <p className="elq-eyebrow">Ready to coordinate</p>
-              <h2 className="mt-3 text-3xl font-medium leading-[1.12] tracking-[-0.03em] text-[#0d0d0c] sm:text-5xl">
-                Every convoy accounted for before it rolls.
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => onOpenAuth("login")}
-              className="elq-btn-dark group"
-            >
-              Enter Command Center
-              <ArrowRight
-                className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-                aria-hidden="true"
+              <ScrubbedHeading
+                text="Every convoy accounted for before it rolls."
+                className="mt-3 text-3xl font-medium leading-[1.12] tracking-[-0.03em] text-[#0d0d0c] sm:text-5xl"
               />
-            </button>
+            </div>
+            <MagneticWrap strength={6}>
+              <button
+                type="button"
+                onClick={() => onOpenAuth("login")}
+                className="elq-btn-dark group"
+              >
+                <SlotRollText text="Enter Command Center" />
+                <ArrowSwap />
+              </button>
+            </MagneticWrap>
           </div>
         </section>
       </main>
 
-      {/* Eloqwnt-style Editorial Dark Footer */}
+      {/* Eloqwnt-style Editorial Dark Footer with Back-to-top Slot-Roll */}
       <footer className="dark-surface bg-[#0d0d0c] pb-14 pt-16 text-white md:pt-24">
         <div className="elq-container">
           <div className="grid grid-cols-1 gap-10 pb-14 md:grid-cols-12">
@@ -810,7 +949,7 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
                       onClick={() => onOpenAuth("signup")}
                       className="transition-colors duration-300 hover:text-white"
                     >
-                      Create Account
+                      Create Profile
                     </button>
                   </li>
                 </ul>
@@ -831,7 +970,16 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-[#a2a4a6]">
             <span>ReliefSwarm AI · Emergency Logistics Swarm (PS 02)</span>
-            <span>Zero-Blind-Spot Corridor Coordination</span>
+            <a
+              href="#top"
+              className="group inline-flex items-center gap-2 text-xs font-medium text-white"
+            >
+              <SlotRollText text="Back to top" />
+              <ArrowUp
+                className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-1"
+                aria-hidden="true"
+              />
+            </a>
           </div>
         </div>
       </footer>

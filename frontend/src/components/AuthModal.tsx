@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { ArrowRight, X } from "lucide-react";
+import { X } from "lucide-react";
 import type { UserPublic, UserRole } from "../types";
 import { swarmApi } from "../api/client";
+import { ArrowSwap } from "./MotionPrimitives";
 
 interface AuthModalProps {
   onClose: () => void;
@@ -172,10 +173,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
             className="elq-btn-dark group w-full py-3"
           >
             {loading ? "Authenticating..." : mode === "login" ? "Sign In" : "Create Account"}
-            <ArrowRight
-              className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-              aria-hidden="true"
-            />
+            <ArrowSwap />
           </button>
         </form>
 

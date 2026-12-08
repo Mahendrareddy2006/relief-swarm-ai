@@ -3,10 +3,12 @@ import type { Session } from "@supabase/supabase-js";
 import {
   Activity,
   AlertTriangle,
-  ArrowRight,
   Bot,
+  Building2,
   CloudRain,
   LogOut,
+  MapPin,
+  Pencil,
   Plus,
   RefreshCw,
   ShieldCheck,
@@ -17,6 +19,8 @@ import {
 import { getStoredToken, setStoredToken, swarmApi } from "./api/client";
 import { AuthModal } from "./components/AuthModal";
 import { LandingPage } from "./components/LandingPage";
+import { ArrowSwap, MagneticWrap, SlotRollText } from "./components/MotionPrimitives";
+import { extractOperatorProfile, ProfileModal } from "./components/ProfileModal";
 import { SupabaseAuthModal } from "./components/SupabaseAuthModal";
 import { TacticalMap } from "./components/TacticalMap";
 import { supabase, supabaseConfigError } from "./services/supabase";
@@ -47,6 +51,7 @@ export default function App() {
   const [authChecking, setAuthChecking] = useState<boolean>(Boolean(supabase));
   const [showSupabaseAuth, setShowSupabaseAuth] = useState(false);
   const [supabaseAuthMode, setSupabaseAuthMode] = useState<"login" | "signup">("login");
+  const [showProfileModal, setShowProfileModal] = useState(false);
 
   const [data, setData] = useState<DashboardData | null>(null);
   const [weather, setWeather] = useState<WeatherTelemetry | null>(null);
@@ -245,6 +250,8 @@ export default function App() {
     );
   }
 
+  const operatorProfile = extractOperatorProfile(supabaseSession.user);
+
   return (
     <div className="min-h-screen bg-[#f5f5f5] text-[#0d0d0c] transition-opacity duration-300">
       <header className="sticky top-0 z-30 border-b border-[#0d0d0c]/10 bg-[#f5f5f5]/90 backdrop-blur-md">
@@ -285,21 +292,24 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowRequestModal(true)}
-              className="elq-btn-outline px-4 py-2 text-xs sm:text-sm"
+              className="elq-btn-outline group px-4 py-2 text-xs sm:text-sm"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
-              New Relief Request
+              <SlotRollText text="New Relief Request" />
             </button>
 
-            <button
-              type="button"
-              onClick={handleCoordinateSwarm}
-              disabled={busy}
-              className="elq-btn-dark px-5 py-2 text-xs sm:text-sm"
-            >
-              <Zap className="h-4 w-4" aria-hidden="true" />
-              {busy ? "Coordinating..." : "Coordinate Swarm"}
-            </button>
+            <MagneticWrap strength={5}>
+              <button
+                type="button"
+                onClick={handleCoordinateSwarm}
+                disabled={busy}
+                className="elq-btn-dark group px-5 py-2 text-xs sm:text-sm"
+              >
+                <Zap className="h-4 w-4" aria-hidden="true" />
+                <SlotRollText text={busy ? "Coordinating..." : "Coordinate Swarm"} />
+                <ArrowSwap />
+              </button>
+            </MagneticWrap>
 
             {user ? (
               <div className="flex items-center gap-2 rounded-full border border-[#0d0d0c]/15 bg-white px-3.5 py-1.5 text-xs">
@@ -332,21 +342,73 @@ export default function App() {
 
             <button
               type="button"
+              onClick={() => setShowProfileModal(true)}
+              aria-label={`Open operator profile for ${operatorProfile.fullName}`}
+              className="inline-flex items-center gap-2 rounded-full border border-[#0d0d0c]/15 bg-white py-1 pl-1.5 pr-3 text-xs font-medium text-[#0d0d0c] transition-colors hover:border-[#0d0d0c]"
+            >
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0d0d0c] text-[10px] font-medium text-white">
+                {operatorProfile.initials}
+              </span>
+              <span className="hidden max-w-[140px] truncate sm:inline">
+                {operatorProfile.fullName}
+              </span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => void handleSupabaseSignOut()}
-              aria-label={`Sign out ${supabaseSession.user.email ?? "operator"}`}
+              aria-label={`Sign out ${operatorProfile.email}`}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#0d0d0c]/15 bg-transparent px-3.5 py-2 text-xs font-medium text-[#525252] transition-colors hover:border-[#0d0d0c] hover:text-[#0d0d0c]"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">
-                {supabaseSession.user.email ?? "Operator"} · Sign Out
-              </span>
-              <span className="sm:hidden">Sign Out</span>
+              <span>Sign Out</span>
             </button>
           </nav>
         </div>
       </header>
 
       <main className="elq-container py-8 sm:py-10">
+        {/* Operator Profile Summary Card in Dashboard */}
+        <section
+          aria-label="Operator Profile"
+          className="elq-card mb-6 flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6"
+        >
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0d0d0c] text-sm font-medium text-white">
+              {operatorProfile.initials}
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-medium tracking-[-0.02em] text-[#0d0d0c]">
+                  {operatorProfile.fullName}
+                </h2>
+                <span className="rounded-full bg-[#f5f5f5] px-2.5 py-0.5 text-xs font-medium text-[#0d0d0c]">
+                  {operatorProfile.operatorRole}
+                </span>
+              </div>
+              <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#525252]">
+                <span className="inline-flex items-center gap-1">
+                  <Building2 className="h-3.5 w-3.5 text-[#737373]" aria-hidden="true" />
+                  {operatorProfile.organization}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="h-3.5 w-3.5 text-[#737373]" aria-hidden="true" />
+                  {operatorProfile.station}
+                </span>
+                <span className="text-[#737373]">{operatorProfile.email}</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowProfileModal(true)}
+            className="elq-btn-outline group self-start px-4 py-2 text-xs sm:self-auto"
+          >
+            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+            <SlotRollText text="Edit Profile" />
+          </button>
+        </section>
         {weather && (
           <div className="dark-surface mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#0d0d0c] px-5 py-3.5 text-xs text-white">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -478,7 +540,7 @@ export default function App() {
             </div>
 
             {activeTab === "overview" && (
-              <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+              <div className="elq-tab-panel grid grid-cols-1 gap-8 lg:grid-cols-2">
                 <section aria-label="Relief Requests" className="space-y-3.5">
                   <div className="flex items-baseline justify-between">
                     <h2 className="text-lg font-medium tracking-[-0.02em] text-[#0d0d0c]">
@@ -547,7 +609,7 @@ export default function App() {
             )}
 
             {activeTab === "suppliers" && (
-              <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+              <div className="elq-tab-panel grid grid-cols-1 gap-8 lg:grid-cols-2">
                 <section aria-label="Regional Suppliers" className="space-y-3.5">
                   <h2 className="text-lg font-medium tracking-[-0.02em] text-[#0d0d0c]">
                     Regional Suppliers
@@ -604,7 +666,7 @@ export default function App() {
             )}
 
             {activeTab === "agents" && (
-              <ol className="space-y-3">
+              <ol className="elq-tab-panel space-y-3">
                 {data.agent_logs.map((l) => (
                   <li
                     key={l.id}
@@ -627,6 +689,19 @@ export default function App() {
           </div>
         )}
       </main>
+
+      {showProfileModal && (
+        <ProfileModal
+          user={supabaseSession.user}
+          onClose={() => setShowProfileModal(false)}
+          onUpdated={(updatedUser) => {
+            setSupabaseSession((prev) =>
+              prev ? { ...prev, user: updatedUser } : prev
+            );
+            setBanner("Operator profile updated.");
+          }}
+        />
+      )}
 
       {showAuth && (
         <AuthModal
@@ -787,10 +862,7 @@ export default function App() {
                   className="elq-btn-dark group px-5 py-2"
                 >
                   Submit Request
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
+                  <ArrowSwap />
                 </button>
               </div>
             </form>

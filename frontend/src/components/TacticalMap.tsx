@@ -101,6 +101,7 @@ export function TacticalMap({
                   stroke="#d9534f"
                   strokeWidth="1.75"
                   strokeDasharray="5 4"
+                  className="elq-hazard-pulse"
                 />
                 <text
                   x={cx}
@@ -130,6 +131,7 @@ export function TacticalMap({
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  className="elq-route-animated"
                 />
               </g>
             );

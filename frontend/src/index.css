@@ -9,7 +9,9 @@
   --elq-ink: #0d0d0c;
   --elq-muted: #737373;
   --elq-horizon: #7993a0;
+  --elq-ease-decel: cubic-bezier(0.16, 1, 0.3, 1);
   --elq-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --elq-ease-sym: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @layer base {
@@ -47,27 +49,27 @@
   }
 
   .elq-card {
-    @apply rounded-2xl border border-[#0d0d0c]/10 bg-white transition-all duration-300;
+    @apply rounded-2xl border border-[#0d0d0c]/10 bg-white transition-all duration-500;
     transition-timing-function: var(--elq-ease);
   }
 
   .elq-btn-dark {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#0d0d0c] px-6 py-3 text-sm font-medium tracking-[-0.01em] text-white transition-all duration-300 hover:bg-[#262624] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2.5 rounded-full bg-[#0d0d0c] px-6 py-3 text-sm font-medium tracking-[-0.01em] text-white transition-all duration-300 hover:bg-[#232321] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
     transition-timing-function: var(--elq-ease);
   }
 
   .elq-btn-light {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium tracking-[-0.01em] text-[#0d0d0c] transition-all duration-300 hover:bg-[#e7e7e5] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-6 py-3 text-sm font-medium tracking-[-0.01em] text-[#0d0d0c] transition-all duration-300 hover:bg-[#e7e7e5] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
     transition-timing-function: var(--elq-ease);
   }
 
   .elq-btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-[#0d0d0c]/20 bg-transparent px-5 py-2.5 text-sm font-medium tracking-[-0.01em] text-[#0d0d0c] transition-all duration-300 hover:border-[#0d0d0c] hover:bg-[#0d0d0c]/5 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-[#0d0d0c]/20 bg-transparent px-5 py-2.5 text-sm font-medium tracking-[-0.01em] text-[#0d0d0c] transition-all duration-300 hover:border-[#0d0d0c] hover:bg-[#0d0d0c]/5 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
     transition-timing-function: var(--elq-ease);
   }
 
   .elq-btn-outline-light {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-transparent px-5 py-2.5 text-sm font-medium tracking-[-0.01em] text-white transition-all duration-300 hover:border-white hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-transparent px-5 py-2.5 text-sm font-medium tracking-[-0.01em] text-white transition-all duration-300 hover:border-white hover:bg-white/10 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
     transition-timing-function: var(--elq-ease);
   }
 
@@ -76,7 +78,171 @@
   }
 }
 
-/* Eloqwnt signature hover-dimming row list */
+/* ============================================================================
+   Eloqwnt-inspired Aurora Hero Backdrop + Subtle Film Grain
+   ============================================================================ */
+@keyframes elq-aurora-a {
+  0% {
+    transform: translate3d(-4%, -2%, 0) rotate(-3deg) scale(1.02);
+  }
+  50% {
+    transform: translate3d(3%, 2%, 0) rotate(2deg) scale(1.12);
+  }
+  100% {
+    transform: translate3d(-2%, 4%, 0) rotate(-1deg) scale(1.06);
+  }
+}
+
+@keyframes elq-aurora-b {
+  0% {
+    transform: translate3d(6%, 3%, 0) rotate(4deg) scale(1);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(-5%, -3%, 0) rotate(-4deg) scale(1.15);
+    opacity: 0.68;
+  }
+  100% {
+    transform: translate3d(4%, -2%, 0) rotate(2deg) scale(1.08);
+    opacity: 0.38;
+  }
+}
+
+@keyframes elq-aurora-sweep {
+  0% {
+    transform: translate3d(-8vw, -4vh, 0);
+  }
+  50% {
+    transform: translate3d(28vw, -10vh, 0);
+  }
+  100% {
+    transform: translate3d(64vw, 18vh, 0);
+  }
+}
+
+.elq-hero-stage {
+  background: linear-gradient(180deg, #0e151d 0%, #193f53 52%, #7993a0 100%);
+}
+
+.elq-aurora-layer-a {
+  background: radial-gradient(
+    ellipse 70% 55% at 32% 65%,
+    rgba(121, 147, 160, 0.55) 0%,
+    rgba(25, 63, 83, 0.25) 45%,
+    transparent 75%
+  );
+  animation: elq-aurora-a 9s ease-in-out infinite alternate;
+}
+
+.elq-aurora-layer-b {
+  background: radial-gradient(
+    ellipse 60% 50% at 72% 45%,
+    rgba(126, 184, 214, 0.38) 0%,
+    rgba(121, 147, 160, 0.16) 50%,
+    transparent 78%
+  );
+  mix-blend-mode: lighten;
+  animation: elq-aurora-b 6.5s ease-in-out infinite alternate;
+}
+
+.elq-aurora-orb {
+  background: radial-gradient(circle, rgba(126, 184, 214, 0.36) 0%, transparent 68%);
+  mix-blend-mode: screen;
+  filter: blur(56px);
+  animation: elq-aurora-sweep 11s ease-in-out infinite alternate;
+}
+
+.elq-grain-overlay {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 0);
+  background-size: 3px 3px;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+}
+
+/* ============================================================================
+   Eloqwnt Dual-SVG Arrow Slide-Swap & Vertical Slot-Roll Text Hover
+   ============================================================================ */
+.elq-arrow-box {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.elq-arrow-primary {
+  transition: transform 650ms var(--elq-ease-decel);
+}
+
+.elq-arrow-secondary {
+  position: absolute;
+  inset: 0;
+  transform: translateX(-140%);
+  transition: transform 650ms var(--elq-ease-decel);
+}
+
+.group:hover .elq-arrow-primary {
+  transform: translateX(140%);
+}
+
+.group:hover .elq-arrow-secondary {
+  transform: translateX(0);
+}
+
+.elq-slot-wrap {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.elq-slot-top {
+  display: block;
+  transition: transform 320ms var(--elq-ease-decel);
+}
+
+.elq-slot-bottom {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform: translateY(105%);
+  transition: transform 320ms var(--elq-ease-decel);
+}
+
+.group:hover .elq-slot-top {
+  transform: translateY(-105%);
+}
+
+.group:hover .elq-slot-bottom {
+  transform: translateY(0%);
+}
+
+/* ============================================================================
+   Eloqwnt Dual-Track Infinite Marquee
+   ============================================================================ */
+@keyframes elq-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.elq-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: elq-marquee 42s linear infinite;
+}
+
+.elq-marquee-wrap:hover .elq-marquee-track {
+  animation-play-state: paused;
+}
+
+/* ============================================================================
+   Eloqwnt Signature Sibling-Dimming Row List & Card Field Lift
+   ============================================================================ */
 .elq-list .elq-row {
   transition: color 300ms var(--elq-ease), border-color 300ms var(--elq-ease);
 }
@@ -91,27 +257,109 @@
 }
 
 .elq-row .elq-row-title {
-  transition: transform 450ms var(--elq-ease);
+  transition: transform 480ms var(--elq-ease);
 }
 
 .elq-row:hover .elq-row-title,
 .elq-row[aria-pressed="true"] .elq-row-title {
-  transform: translateX(14px);
+  transform: translateX(18px);
 }
 
-/* Eloqwnt signature card grid focus & perspective lift */
 .elq-field .elq-tile {
-  transition: opacity 420ms var(--elq-ease), transform 550ms var(--elq-ease), border-color 300ms ease;
+  transition:
+    opacity 420ms var(--elq-ease),
+    transform 600ms var(--elq-ease),
+    border-color 300ms ease,
+    box-shadow 450ms ease;
 }
 
 @media (hover: hover) {
   .elq-field:hover .elq-tile:not(:hover) {
-    opacity: 0.45;
+    opacity: 0.48;
   }
   .elq-tile:hover {
-    transform: translateY(-4px);
-    border-color: rgba(13, 13, 12, 0.24);
+    transform: perspective(900px) rotateX(1.2deg) translateY(-5px) scale(1.01);
+    border-color: rgba(13, 13, 12, 0.25);
+    box-shadow: 0 18px 40px -24px rgba(13, 13, 12, 0.22);
   }
+}
+
+/* ============================================================================
+   Method Dark Interactive Cell Matrix (Inspired by .r9hPBq_field)
+   ============================================================================ */
+@keyframes elq-cell-twinkle {
+  0%,
+  100% {
+    opacity: 0.14;
+  }
+  45% {
+    opacity: 0.65;
+  }
+  65% {
+    opacity: 0.14;
+  }
+}
+
+@keyframes elq-cell-breathe {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.elq-matrix-cell {
+  border-radius: 3px;
+  transition:
+    opacity 220ms ease,
+    transform 320ms var(--elq-ease),
+    background-color 220ms ease,
+    box-shadow 320ms ease;
+}
+
+.elq-matrix-twinkle {
+  animation: elq-cell-twinkle var(--tw-dur, 5.5s) ease-in-out var(--tw-delay, 0s) infinite;
+}
+
+.elq-matrix-core {
+  animation: elq-cell-breathe 2.6s ease-in-out var(--tw-delay, 0s) infinite;
+}
+
+/* ============================================================================
+   Tactical Map Animated Route Flow & Hazard Radar Pulse
+   ============================================================================ */
+@keyframes elq-route-flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes elq-hazard-ping {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 0.1;
+  }
+  100% {
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+}
+
+.elq-route-animated {
+  stroke-dasharray: 8 6;
+  animation: elq-route-flow 1.4s linear infinite;
+}
+
+.elq-hazard-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: elq-hazard-ping 3.2s ease-in-out infinite;
 }
 
 /* Atmospheric horizon bridge (Hero -> Warm Neutral Canvas) */
@@ -119,16 +367,32 @@
   background: linear-gradient(180deg, #7993a0 0%, #f5f5f5 38%);
 }
 
-/* Subtle architectural dot/grid texture for dark monolith sections */
-.elq-architectural-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 56px 56px;
+.elq-reveal {
+  transition: opacity 720ms var(--elq-ease-decel), transform 720ms var(--elq-ease-decel);
 }
 
-.elq-reveal {
-  transition: opacity 700ms var(--elq-ease), transform 700ms var(--elq-ease);
+@keyframes elq-tab-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.elq-tab-panel {
+  animation: elq-tab-enter 420ms var(--elq-ease-decel) both;
+}
+
+/* Scrollbar suppression for drag track */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -136,6 +400,22 @@
     scroll-behavior: auto;
   }
 
+  .elq-aurora-layer-a,
+  .elq-aurora-layer-b,
+  .elq-aurora-orb,
+  .elq-marquee-track,
+  .elq-matrix-twinkle,
+  .elq-matrix-core,
+  .elq-route-animated,
+  .elq-hazard-pulse,
+  .elq-tab-panel {
+    animation: none !important;
+  }
+
+  .elq-arrow-primary,
+  .elq-arrow-secondary,
+  .elq-slot-top,
+  .elq-slot-bottom,
   .elq-row .elq-row-title,
   .elq-field .elq-tile,
   .elq-reveal,

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { AlertCircle, ArrowRight, CheckCircle2, Lock, Mail, X } from "lucide-react";
+import { AlertCircle, Building2, CheckCircle2, Lock, Mail, MapPin, User, X } from "lucide-react";
 import { supabase, supabaseConfigError } from "../services/supabase";
+import { ArrowSwap } from "./MotionPrimitives";
 
 interface SupabaseAuthModalProps {
   initialMode?: "login" | "signup";
@@ -12,6 +13,10 @@ export function SupabaseAuthModal({
   onClose,
 }: SupabaseAuthModalProps) {
   const [mode, setMode] = useState<"login" | "signup">(initialMode);
+  const [fullName, setFullName] = useState("");
+  const [organization, setOrganization] = useState("");
+  const [operatorRole, setOperatorRole] = useState("Command Coordinator");
+  const [station, setStation] = useState("Hyderabad Corridor");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -49,6 +54,14 @@ export function SupabaseAuthModal({
         const { data, error: signUpErr } = await supabase.auth.signUp({
           email: email.trim(),
           password,
+          options: {
+            data: {
+              full_name: fullName.trim(),
+              organization: organization.trim() || "Emergency Logistics Network",
+              operator_role: operatorRole,
+              station: station.trim() || "Hyderabad Corridor",
+            },
+          },
         });
         if (signUpErr) throw signUpErr;
         if (data.session) {
@@ -72,9 +85,9 @@ export function SupabaseAuthModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="supabase-auth-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d0d0c]/55 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#0d0d0c]/60 p-4 backdrop-blur-sm"
     >
-      <div className="relative w-full max-w-md rounded-2xl border border-[#0d0d0c]/12 bg-white p-7 text-[#0d0d0c] shadow-2xl">
+      <div className="relative my-6 w-full max-w-md rounded-2xl border border-[#0d0d0c]/12 bg-white p-7 text-[#0d0d0c] shadow-2xl">
         <div className="flex items-start justify-between border-b border-[#0d0d0c]/10 pb-4">
           <div>
             <p className="elq-eyebrow">Operator Gate</p>
@@ -82,7 +95,7 @@ export function SupabaseAuthModal({
               id="supabase-auth-title"
               className="mt-1.5 text-2xl font-medium tracking-[-0.025em] text-[#0d0d0c]"
             >
-              {mode === "login" ? "Enter Command Center" : "Create Operator Account"}
+              {mode === "login" ? "Enter Command Center" : "Create Operator Profile"}
             </h2>
           </div>
           <button
@@ -147,7 +160,107 @@ export function SupabaseAuthModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
+          {mode === "signup" && (
+            <>
+              <div>
+                <label
+                  htmlFor="sb-fullname"
+                  className="block text-xs font-medium uppercase tracking-wider text-[#525252]"
+                >
+                  Full Name
+                </label>
+                <div className="relative">
+                  <User
+                    className="pointer-events-none absolute left-3.5 top-4 h-4 w-4 text-[#737373]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="sb-fullname"
+                    type="text"
+                    required
+                    minLength={2}
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Mahendra Reddy"
+                    className="elq-input pl-10"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="sb-org"
+                    className="block text-xs font-medium uppercase tracking-wider text-[#525252]"
+                  >
+                    Organization
+                  </label>
+                  <div className="relative">
+                    <Building2
+                      className="pointer-events-none absolute left-3.5 top-4 h-4 w-4 text-[#737373]"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="sb-org"
+                      type="text"
+                      required
+                      minLength={2}
+                      value={organization}
+                      onChange={(e) => setOrganization(e.target.value)}
+                      placeholder="State Relief Force"
+                      className="elq-input pl-10"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="sb-role"
+                    className="block text-xs font-medium uppercase tracking-wider text-[#525252]"
+                  >
+                    Operational Title
+                  </label>
+                  <select
+                    id="sb-role"
+                    value={operatorRole}
+                    onChange={(e) => setOperatorRole(e.target.value)}
+                    className="elq-input"
+                  >
+                    <option value="Command Coordinator">Command Coordinator</option>
+                    <option value="Field Dispatcher">Field Dispatcher</option>
+                    <option value="Supply Hub Officer">Supply Hub Officer</option>
+                    <option value="Field Observer">Field Observer</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="sb-station"
+                  className="block text-xs font-medium uppercase tracking-wider text-[#525252]"
+                >
+                  Assigned Station / Corridor
+                </label>
+                <div className="relative">
+                  <MapPin
+                    className="pointer-events-none absolute left-3.5 top-4 h-4 w-4 text-[#737373]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="sb-station"
+                    type="text"
+                    required
+                    value={station}
+                    onChange={(e) => setStation(e.target.value)}
+                    placeholder="Hyderabad Sector 1"
+                    className="elq-input pl-10"
+                  />
+                </div>
+              </div>
+            </>
+          )}
+
           <div>
             <label
               htmlFor="sb-email"
@@ -232,11 +345,8 @@ export function SupabaseAuthModal({
               ? "Authenticating..."
               : mode === "login"
               ? "Sign In & Enter"
-              : "Create Account & Enter"}
-            <ArrowRight
-              className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-              aria-hidden="true"
-            />
+              : "Create Profile & Enter"}
+            <ArrowSwap />
           </button>
         </form>
       </div>
