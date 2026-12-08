@@ -54,22 +54,22 @@
   }
 
   .elq-btn-dark {
-    @apply inline-flex items-center justify-center gap-2.5 rounded-full bg-[#0d0d0c] px-6 py-3 text-sm font-medium tracking-[-0.01em] text-white transition-all duration-300 hover:bg-[#232321] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-[#0d0d0c] px-6 py-3 text-sm font-medium tracking-[-0.01em] text-white transition-all duration-300 hover:bg-[#232321] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
     transition-timing-function: var(--elq-ease);
   }
 
   .elq-btn-light {
-    @apply inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-6 py-3 text-sm font-medium tracking-[-0.01em] text-[#0d0d0c] transition-all duration-300 hover:bg-[#e7e7e5] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-white px-6 py-3 text-sm font-medium tracking-[-0.01em] text-[#0d0d0c] transition-all duration-300 hover:bg-[#e7e7e5] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
     transition-timing-function: var(--elq-ease);
   }
 
   .elq-btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-[#0d0d0c]/20 bg-transparent px-5 py-2.5 text-sm font-medium tracking-[-0.01em] text-[#0d0d0c] transition-all duration-300 hover:border-[#0d0d0c] hover:bg-[#0d0d0c]/5 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#0d0d0c]/20 bg-transparent px-5 py-2.5 text-sm font-medium tracking-[-0.01em] text-[#0d0d0c] transition-all duration-300 hover:border-[#0d0d0c] hover:bg-[#0d0d0c]/5 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
     transition-timing-function: var(--elq-ease);
   }
 
   .elq-btn-outline-light {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-transparent px-5 py-2.5 text-sm font-medium tracking-[-0.01em] text-white transition-all duration-300 hover:border-white hover:bg-white/10 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-transparent px-5 py-2.5 text-sm font-medium tracking-[-0.01em] text-white transition-all duration-300 hover:border-white hover:bg-white/10 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
     transition-timing-function: var(--elq-ease);
   }
 
@@ -194,6 +194,7 @@
   position: relative;
   display: inline-block;
   overflow: hidden;
+  white-space: nowrap;
   line-height: 1.25;
 }
 

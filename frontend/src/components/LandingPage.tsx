@@ -397,14 +397,14 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
               Autonomous relief. Zero blind spots.
             </h1>
 
-            <div className="mt-8 flex flex-col justify-between gap-8 border-t border-white/20 pt-8 md:flex-row md:items-end">
-              <p className="max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
+            <div className="mt-8 flex flex-col justify-between gap-8 border-t border-white/20 pt-8 lg:flex-row lg:items-end">
+              <p className="max-w-lg text-base leading-relaxed text-white/85 sm:text-lg">
                 Four coordinated AI agents monitor live flood &amp; seismic hazards, rank
                 regional relief stock, and route emergency vehicles safely around blocked
                 corridors.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3 lg:shrink-0">
                 <MagneticWrap strength={7}>
                   <button
                     type="button"
