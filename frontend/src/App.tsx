@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import type { Session } from "@supabase/supabase-js";
 import {
+  Activity,
   AlertTriangle,
   Bot,
   CloudRain,
@@ -13,7 +15,10 @@ import {
 } from "lucide-react";
 import { getStoredToken, setStoredToken, swarmApi } from "./api/client";
 import { AuthModal } from "./components/AuthModal";
+import { LandingPage } from "./components/LandingPage";
+import { SupabaseAuthModal } from "./components/SupabaseAuthModal";
 import { TacticalMap } from "./components/TacticalMap";
+import { supabase, supabaseConfigError } from "./services/supabase";
 import type {
   DashboardData,
   SeverityLevel,
@@ -25,14 +30,26 @@ type Tab = "overview" | "suppliers" | "agents";
 
 interface WeatherTelemetry {
   source: string;
-  temperature_c: number;
-  wind_kmh: number;
-  precipitation_mm: number;
+  temperature_c: number | null;
+  wind_kmh: number | null;
+  precipitation_mm: number | null;
+}
+
+interface DisasterSummary {
+  live: boolean;
+  count: number;
+  headline: string;
 }
 
 export default function App() {
+  const [supabaseSession, setSupabaseSession] = useState<Session | null>(null);
+  const [authChecking, setAuthChecking] = useState<boolean>(Boolean(supabase));
+  const [showSupabaseAuth, setShowSupabaseAuth] = useState(false);
+  const [supabaseAuthMode, setSupabaseAuthMode] = useState<"login" | "signup">("login");
+
   const [data, setData] = useState<DashboardData | null>(null);
   const [weather, setWeather] = useState<WeatherTelemetry | null>(null);
+  const [disasters, setDisasters] = useState<DisasterSummary | null>(null);
   const [autoMonitor, setAutoMonitor] = useState(true);
   const [user, setUser] = useState<UserPublic | null>(null);
   const [loading, setLoading] = useState(true);
@@ -51,37 +68,94 @@ export default function App() {
   const [severity, setSeverity] = useState<SeverityLevel>("critical");
   const [notes, setNotes] = useState("");
 
+  useEffect(() => {
+    if (!supabase) {
+      setAuthChecking(false);
+      return;
+    }
+
+    let mounted = true;
+    supabase.auth
+      .getSession()
+      .then(({ data: sessionData }) => {
+        if (!mounted) return;
+        setSupabaseSession(sessionData.session);
+        setAuthChecking(false);
+      })
+      .catch(() => {
+        if (!mounted) return;
+        setAuthChecking(false);
+      });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSupabaseSession(nextSession);
+      if (nextSession) {
+        setShowSupabaseAuth(false);
+      }
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const handleSupabaseSignOut = async () => {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    setSupabaseSession(null);
+    setBanner(null);
+  };
+
   const loadDashboard = useCallback(async () => {
+    if (!supabaseSession) return;
     setError(null);
     try {
-      const [dash, w] = await Promise.all([
+      const [dash, w, d] = await Promise.all([
         swarmApi.getDashboard(),
         swarmApi.getWeather(),
+        swarmApi.getDisastersLive().catch(() => null),
       ]);
       setData(dash);
       setWeather(w);
+      if (d) {
+        const top = d.events[0];
+        setDisasters({
+          live: d.live,
+          count: d.events.length,
+          headline: top
+            ? `M${top.magnitude ?? "—"} ${top.place}`
+            : d.live
+            ? "No M4.5+ events in latest feed"
+            : "USGS feed unavailable",
+        });
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load dashboard.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [supabaseSession]);
 
   useEffect(() => {
+    if (!supabaseSession) return;
+    setLoading(true);
     void loadDashboard();
     if (getStoredToken()) {
       swarmApi.me().then(setUser).catch(() => setStoredToken(null));
     }
-  }, [loadDashboard]);
+  }, [supabaseSession, loadDashboard]);
 
   // Continuous 15-second auto-refresh for weather and vehicle telemetry
   useEffect(() => {
-    if (!autoMonitor) return;
+    if (!supabaseSession || !autoMonitor) return;
     const timer = window.setInterval(() => {
       void loadDashboard();
     }, 15_000);
     return () => window.clearInterval(timer);
-  }, [autoMonitor, loadDashboard]);
+  }, [supabaseSession, autoMonitor, loadDashboard]);
 
   const handleCoordinateSwarm = async () => {
     setError(null);
@@ -141,8 +215,37 @@ export default function App() {
     }
   };
 
+  if (authChecking) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#05070c] text-sm font-medium text-slate-300">
+        <RefreshCw className="mr-2 h-4 w-4 animate-spin text-emerald-400" aria-hidden="true" />
+        Verifying operator session...
+      </div>
+    );
+  }
+
+  if (!supabaseSession) {
+    return (
+      <>
+        <LandingPage
+          configError={supabaseConfigError}
+          onOpenAuth={(mode) => {
+            setSupabaseAuthMode(mode);
+            setShowSupabaseAuth(true);
+          }}
+        />
+        {showSupabaseAuth && (
+          <SupabaseAuthModal
+            initialMode={supabaseAuthMode}
+            onClose={() => setShowSupabaseAuth(false)}
+          />
+        )}
+      </>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 transition-opacity duration-300">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
@@ -220,6 +323,19 @@ export default function App() {
                 Sign In (RBAC)
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => void handleSupabaseSignOut()}
+              aria-label={`Sign out ${supabaseSession.user.email ?? "operator"}`}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-800"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">
+                {supabaseSession.user.email ?? "Operator"} · Sign Out
+              </span>
+              <span className="sm:hidden">Sign Out</span>
+            </button>
           </nav>
         </div>
       </header>
@@ -227,11 +343,20 @@ export default function App() {
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         {weather && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-xs text-white">
-            <span className="inline-flex items-center gap-2">
-              <CloudRain className="h-4 w-4 text-sky-400" aria-hidden="true" />
-              <strong>Live Weather Telemetry:</strong> {weather.temperature_c}°C · Wind{" "}
-              {weather.wind_kmh} km/h · Precip {weather.precipitation_mm} mm ({weather.source})
-            </span>
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="inline-flex items-center gap-2">
+                <CloudRain className="h-4 w-4 text-sky-400" aria-hidden="true" />
+                <strong>Live Weather Telemetry:</strong>{" "}
+                {weather.temperature_c ?? "—"}°C · Wind {weather.wind_kmh ?? "—"} km/h · Precip{" "}
+                {weather.precipitation_mm ?? "—"} mm ({weather.source})
+              </span>
+              {disasters && (
+                <span className="inline-flex items-center gap-1.5 text-emerald-300">
+                  <Activity className="h-3.5 w-3.5" aria-hidden="true" />
+                  <strong>USGS Feed:</strong> {disasters.headline} ({disasters.count} events)
+                </span>
+              )}
+            </div>
             <span className="text-slate-300">
               {autoMonitor ? "Polling every 15s" : "Auto-polling paused"}
             </span>

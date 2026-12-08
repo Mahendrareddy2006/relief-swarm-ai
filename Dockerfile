@@ -1,6 +1,10 @@
 # Stage 1: Build React (Vite + TypeScript) Frontend
 FROM node:20-alpine AS frontend-builder
 WORKDIR /app/frontend
+ARG VITE_SUPABASE_URL=""
+ARG VITE_SUPABASE_ANON_KEY=""
+ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
+    VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
 COPY frontend/package.json frontend/package-lock.json* ./
 RUN npm install --no-audit --no-fund
 COPY frontend/ ./

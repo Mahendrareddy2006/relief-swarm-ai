@@ -3,8 +3,101 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   *:focus-visible {
-    outline: 2px solid #1d4ed8;
+    outline: 2px solid #38bdf8;
     outline-offset: 2px;
+  }
+}
+
+@keyframes grid-pan {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 48px 48px;
+  }
+}
+
+@keyframes aurora-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.06);
+    opacity: 0.8;
+  }
+}
+
+@keyframes ticker-shimmer {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.editorial-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 48px 48px;
+  animation: grid-pan 28s linear infinite;
+}
+
+.aurora-blob {
+  animation: aurora-float 14s ease-in-out infinite;
+}
+
+.magnetic-cta {
+  position: relative;
+  overflow: hidden;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+}
+
+.magnetic-cta:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.magnetic-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.22),
+    transparent
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.magnetic-cta:hover::after {
+  animation: ticker-shimmer 0.85s ease forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .editorial-grid-bg,
+  .aurora-blob,
+  .magnetic-cta::after {
+    animation: none !important;
+  }
+
+  .magnetic-cta,
+  .reveal-block {
+    transition: none !important;
+    transform: none !important;
   }
 }

@@ -57,11 +57,28 @@ export const swarmApi = {
 
   getWeather: () =>
     requestJson<{
+      live?: boolean;
       source: string;
-      temperature_c: number;
-      wind_kmh: number;
-      precipitation_mm: number;
+      temperature_c: number | null;
+      wind_kmh: number | null;
+      precipitation_mm: number | null;
     }>("/api/weather"),
+
+  getDisastersLive: () =>
+    requestJson<{
+      live: boolean;
+      source: string;
+      fetched_at: string;
+      events: Array<{
+        id: string;
+        place: string;
+        magnitude: number | null;
+        time_ms: number | null;
+        lat: number;
+        lng: number;
+        url: string;
+      }>;
+    }>("/api/disasters/live"),
 
   getDashboard: () => requestJson<DashboardData>("/api/dashboard"),
 
