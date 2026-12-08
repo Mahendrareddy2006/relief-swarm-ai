@@ -1,0 +1,29 @@
+# Keep repo < 10 MB for PromptWars!
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.db
+*.sqlite
+*.sqlite3
+data/
+
+# Secrets & Local Env
+.env
+.env.local
+*.json
+!frontend/package.json
+!frontend/tsconfig.json
+!frontend/tsconfig.node.json
+
+# IDE & OS
+.DS_Store
+.vscode/
+.idea/
+.pytest_cache/
