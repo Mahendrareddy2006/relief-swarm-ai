@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   Bot,
   Building2,
+  CheckCircle2,
   CloudRain,
   LogOut,
   MapPin,
@@ -12,6 +13,7 @@ import {
   Plus,
   RefreshCw,
   ShieldCheck,
+  Trash2,
   UserCheck,
   X,
   Zap,
@@ -56,7 +58,6 @@ export default function App() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [weather, setWeather] = useState<WeatherTelemetry | null>(null);
   const [disasters, setDisasters] = useState<DisasterSummary | null>(null);
-  const [autoMonitor, setAutoMonitor] = useState(true);
   const [user, setUser] = useState<UserPublic | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -154,14 +155,14 @@ export default function App() {
     }
   }, [supabaseSession, loadDashboard]);
 
-  // Continuous 15-second auto-refresh for weather and vehicle telemetry
+  // Continuous 15-second background auto-refresh (always ON by default)
   useEffect(() => {
-    if (!supabaseSession || !autoMonitor) return;
+    if (!supabaseSession) return;
     const timer = window.setInterval(() => {
       void loadDashboard();
     }, 15_000);
     return () => window.clearInterval(timer);
-  }, [supabaseSession, autoMonitor, loadDashboard]);
+  }, [supabaseSession, loadDashboard]);
 
   const handleCoordinateSwarm = async () => {
     setError(null);
@@ -221,6 +222,110 @@ export default function App() {
     }
   };
 
+  const handleUpdateRequestStatus = async (
+    requestId: string,
+    nextStatus: "pending" | "dispatched" | "delivered"
+  ) => {
+    if (!data) return;
+    const prev = data;
+    setError(null);
+    // Super-fast optimistic UI update across requests, dispatches, and fleet
+    setData({
+      ...data,
+      requests: data.requests.map((r) =>
+        r.id === requestId ? { ...r, status: nextStatus } : r
+      ),
+      dispatches: data.dispatches.map((d) =>
+        d.request_id === requestId
+          ? {
+              ...d,
+              status:
+                nextStatus === "delivered"
+                  ? "delivered"
+                  : nextStatus === "dispatched"
+                  ? "en_route"
+                  : d.status,
+            }
+          : d
+      ),
+      vehicles:
+        nextStatus === "delivered"
+          ? data.vehicles.map((v) =>
+              data.dispatches.some(
+                (d) => d.request_id === requestId && d.vehicle_id === v.id
+              )
+                ? { ...v, status: "available" }
+                : v
+            )
+          : data.vehicles,
+    });
+    try {
+      await swarmApi.updateRequestStatus(requestId, nextStatus);
+      setBanner(`Request status updated to ${nextStatus}.`);
+      void loadDashboard();
+    } catch (err) {
+      setData(prev);
+      setError(err instanceof Error ? err.message : "Failed to update request status.");
+    }
+  };
+
+  const handleDeleteRequest = async (requestId: string) => {
+    if (!data) return;
+    const prev = data;
+    setError(null);
+    const linkedVehicles = new Set(
+      data.dispatches
+        .filter((d) => d.request_id === requestId)
+        .map((d) => d.vehicle_id)
+    );
+    // Optimistically remove request + linked dispatches and free assigned vehicles
+    setData({
+      ...data,
+      requests: data.requests.filter((r) => r.id !== requestId),
+      dispatches: data.dispatches.filter((d) => d.request_id !== requestId),
+      vehicles: data.vehicles.map((v) =>
+        linkedVehicles.has(v.id) ? { ...v, status: "available" } : v
+      ),
+    });
+    try {
+      await swarmApi.deleteRequest(requestId);
+      setBanner("Relief request deleted and assigned fleet released.");
+      void loadDashboard();
+    } catch (err) {
+      setData(prev);
+      setError(err instanceof Error ? err.message : "Failed to delete relief request.");
+    }
+  };
+
+  const handleMarkDelivered = async (dispatchId: string) => {
+    if (!data) return;
+    const prev = data;
+    const target = data.dispatches.find((d) => d.id === dispatchId);
+    setError(null);
+    if (target) {
+      setData({
+        ...data,
+        dispatches: data.dispatches.map((d) =>
+          d.id === dispatchId ? { ...d, status: "delivered" } : d
+        ),
+        requests: data.requests.map((r) =>
+          r.id === target.request_id ? { ...r, status: "delivered" } : r
+        ),
+        vehicles: data.vehicles.map((v) =>
+          v.id === target.vehicle_id ? { ...v, status: "available" } : v
+        ),
+      });
+    }
+    try {
+      await swarmApi.markDelivered(dispatchId);
+      setBanner("Delivery confirmed and vehicle released back to available.");
+      void loadDashboard();
+    } catch (err) {
+      setData(prev);
+      setError(err instanceof Error ? err.message : "Could not confirm delivery.");
+    }
+  };
+
   if (authChecking) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f5f5f5] text-sm font-medium text-[#525252]">
@@ -276,19 +381,6 @@ export default function App() {
           </div>
 
           <nav aria-label="Command actions" className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setAutoMonitor((m) => !m)}
-              aria-pressed={autoMonitor}
-              className={`rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
-                autoMonitor
-                  ? "border-[#0d0d0c] bg-[#0d0d0c] text-white"
-                  : "border-[#0d0d0c]/20 bg-white text-[#525252] hover:border-[#0d0d0c]"
-              }`}
-            >
-              Auto-Monitor: {autoMonitor ? "ON (15s)" : "OFF"}
-            </button>
-
             <button
               type="button"
               onClick={() => setShowRequestModal(true)}
@@ -429,7 +521,7 @@ export default function App() {
               )}
             </div>
             <span className="font-mono text-[11px] text-[#a2a4a6]">
-              {autoMonitor ? "Polling every 15s" : "Auto-polling paused"}
+              Live 15s sync active
             </span>
           </div>
         )}
@@ -555,13 +647,39 @@ export default function App() {
                   ) : (
                     data.requests.map((r) => (
                       <article key={r.id} className="elq-card p-5">
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="rounded-full border border-rose-200 bg-rose-50 px-3 py-0.5 text-[11px] font-medium uppercase tracking-wider text-rose-900">
                             {r.severity}
                           </span>
-                          <span className="rounded-full bg-[#f5f5f5] px-3 py-0.5 text-xs font-medium capitalize text-[#525252]">
-                            {r.status}
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <label htmlFor={`req-status-${r.id}`} className="sr-only">
+                              Update status for {r.zone_name}
+                            </label>
+                            <select
+                              id={`req-status-${r.id}`}
+                              value={r.status}
+                              onChange={(e) =>
+                                void handleUpdateRequestStatus(
+                                  r.id,
+                                  e.target.value as "pending" | "dispatched" | "delivered"
+                                )
+                              }
+                              className="rounded-full border border-[#0d0d0c]/15 bg-[#f5f5f5] px-3 py-1 text-xs font-medium capitalize text-[#0d0d0c] transition-colors hover:border-[#0d0d0c] focus:border-[#0d0d0c] focus:outline-none"
+                            >
+                              <option value="pending">Pending</option>
+                              <option value="dispatched">Dispatched</option>
+                              <option value="delivered">Delivered</option>
+                            </select>
+                            <button
+                              type="button"
+                              onClick={() => void handleDeleteRequest(r.id)}
+                              aria-label={`Delete request ${r.zone_name}`}
+                              title="Delete request (Coordinator / Dispatcher)"
+                              className="rounded-full border border-[#0d0d0c]/15 p-1.5 text-[#737373] transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
                         </div>
                         <h3 className="mt-3 text-base font-medium tracking-[-0.015em] text-[#0d0d0c]">
                           {r.zone_name} — {r.quantity_units} units ({r.supply_type})
@@ -587,13 +705,30 @@ export default function App() {
                   ) : (
                     data.dispatches.map((d) => (
                       <article key={d.id} className="elq-card p-5">
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-mono text-xs font-medium text-[#0d0d0c]">
                             {d.vehicle_callsign}
                           </span>
-                          <span className="rounded-full bg-[#f5f5f5] px-3 py-0.5 text-xs font-medium text-[#0d0d0c]">
-                            {d.distance_km} km · ~{d.eta_minutes} min ETA
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className="rounded-full bg-[#f5f5f5] px-3 py-0.5 text-xs font-medium text-[#0d0d0c]">
+                              {d.distance_km} km · ~{d.eta_minutes} min ETA
+                            </span>
+                            {d.status === "delivered" ? (
+                              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-900">
+                                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                                Delivered
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => void handleMarkDelivered(d.id)}
+                                className="inline-flex items-center gap-1 rounded-full bg-[#0d0d0c] px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-[#232321]"
+                              >
+                                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                                Mark Delivered
+                              </button>
+                            )}
+                          </div>
                         </div>
                         <h3 className="mt-2.5 text-base font-medium tracking-[-0.015em] text-[#0d0d0c]">
                           {d.allocated_units} {d.supply_type} units from {d.supplier_name}

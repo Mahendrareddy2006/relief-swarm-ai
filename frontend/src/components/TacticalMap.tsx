@@ -1,3 +1,6 @@
+import { useEffect, useRef } from "react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 import type {
   DispatchOrderRecord,
   HazardZoneRecord,
@@ -14,21 +17,6 @@ interface TacticalMapProps {
   dispatches: DispatchOrderRecord[];
 }
 
-// Bounding box around Hyderabad / Telangana relief corridor
-const MIN_LAT = 17.22;
-const MAX_LAT = 17.52;
-const MIN_LNG = 78.34;
-const MAX_LNG = 78.60;
-
-function project(lat: number, lng: number): [number, number] {
-  const x = ((lng - MIN_LNG) / (MAX_LNG - MIN_LNG)) * 760 + 20;
-  const y = (1 - (lat - MIN_LAT) / (MAX_LAT - MIN_LAT)) * 360 + 20;
-  return [
-    Math.max(20, Math.min(780, x)),
-    Math.max(20, Math.min(380, y)),
-  ];
-}
-
 export function TacticalMap({
   suppliers,
   hazards,
@@ -36,6 +24,176 @@ export function TacticalMap({
   vehicles,
   dispatches,
 }: TacticalMapProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const layerGroupRef = useRef<L.LayerGroup | null>(null);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || mapRef.current) return;
+
+    const map = L.map(el, {
+      center: [17.405, 78.475],
+      zoom: 11,
+      zoomControl: true,
+      scrollWheelZoom: false,
+    });
+
+    L.tileLayer(
+      "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+      {
+        attribution: "&copy; OpenStreetMap &copy; CARTO",
+        subdomains: "abcd",
+        maxZoom: 19,
+      }
+    ).addTo(map);
+
+    const group = L.layerGroup().addTo(map);
+    mapRef.current = map;
+    layerGroupRef.current = group;
+
+    const timer = window.setTimeout(() => {
+      map.invalidateSize();
+    }, 150);
+
+    return () => {
+      window.clearTimeout(timer);
+      map.remove();
+      mapRef.current = null;
+      layerGroupRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const group = layerGroupRef.current;
+    if (!map || !group) return;
+
+    group.clearLayers();
+    const boundsPoints: L.LatLngExpression[] = [];
+
+    // 1. Active Flood & Storm Hazard Zones
+    hazards.forEach((h) => {
+      boundsPoints.push([h.lat, h.lng]);
+      L.circle([h.lat, h.lng], {
+        radius: h.radius_km * 1000,
+        color: "#d9534f",
+        weight: 2,
+        dashArray: "6 4",
+        fillColor: "#d9534f",
+        fillOpacity: 0.16,
+      })
+        .bindPopup(
+          `<div style="font-family:sans-serif;font-size:12px;">
+            <strong style="color:#b42318;">${h.name}</strong><br/>
+            ${h.hazard_type} (${h.radius_km} km radius)<br/>
+            <span>${h.weather_alert}</span>
+          </div>`
+        )
+        .addTo(group);
+    });
+
+    // 2. AI-Routed Safe Corridors
+    dispatches.forEach((d) => {
+      if (d.route_waypoints.length >= 2) {
+        const latlngs = d.route_waypoints.map(
+          ([lat, lng]) => [lat, lng] as L.LatLngExpression
+        );
+        latlngs.forEach((pt) => boundsPoints.push(pt));
+        L.polyline(latlngs, {
+          color: d.status === "delivered" ? "#3d8b6e" : d.hazard_avoided ? "#0d0d0c" : "#7993a0",
+          weight: 3.5,
+          opacity: 0.9,
+          dashArray: d.status === "delivered" ? undefined : "8 6",
+        })
+          .bindPopup(
+            `<div style="font-family:sans-serif;font-size:12px;">
+              <strong>${d.vehicle_callsign}</strong> (${d.status})<br/>
+              ${d.allocated_units} ${d.supply_type} units · ${d.distance_km} km (~${d.eta_minutes} min)<br/>
+              <span>${d.ai_rationale}</span>
+            </div>`
+          )
+          .addTo(group);
+      }
+    });
+
+    // 3. Regional Suppliers
+    suppliers.forEach((s) => {
+      boundsPoints.push([s.lat, s.lng]);
+      L.circleMarker([s.lat, s.lng], {
+        radius: 7,
+        color: "#ffffff",
+        weight: 2,
+        fillColor: "#3d8b6e",
+        fillOpacity: 1,
+      })
+        .bindTooltip(`${s.city} (${s.supply_type})`, {
+          direction: "bottom",
+          offset: [0, 6],
+        })
+        .bindPopup(
+          `<div style="font-family:sans-serif;font-size:12px;">
+            <strong>${s.name}</strong><br/>
+            ${s.city} · ${s.supply_type}<br/>
+            Available: <strong>${s.available_units}</strong> units
+          </div>`
+        )
+        .addTo(group);
+    });
+
+    // 4. Relief Requests
+    requests.forEach((r) => {
+      boundsPoints.push([r.lat, r.lng]);
+      const color =
+        r.status === "delivered"
+          ? "#3d8b6e"
+          : r.status === "dispatched"
+          ? "#2563eb"
+          : "#d99b26";
+      L.circleMarker([r.lat, r.lng], {
+        radius: 8,
+        color: "#0d0d0c",
+        weight: 2,
+        fillColor: color,
+        fillOpacity: 1,
+      })
+        .bindTooltip(`${r.zone_name} (${r.status})`, {
+          direction: "top",
+          offset: [0, -8],
+        })
+        .bindPopup(
+          `<div style="font-family:sans-serif;font-size:12px;">
+            <strong>${r.zone_name}</strong><br/>
+            ${r.quantity_units} ${r.supply_type} · Severity: ${r.severity}<br/>
+            Status: <strong style="text-transform:capitalize;">${r.status}</strong>
+          </div>`
+        )
+        .addTo(group);
+    });
+
+    // 5. Fleet Vehicles
+    vehicles.forEach((v) => {
+      boundsPoints.push([v.current_lat, v.current_lng]);
+      L.circleMarker([v.current_lat, v.current_lng], {
+        radius: 5,
+        color: "#0d0d0c",
+        weight: 1.5,
+        fillColor: v.status === "available" ? "#ffffff" : "#e0f07d",
+        fillOpacity: 1,
+      })
+        .bindTooltip(`${v.callsign} (${v.status})`, { direction: "right" })
+        .addTo(group);
+    });
+
+    if (boundsPoints.length > 0) {
+      map.fitBounds(L.latLngBounds(boundsPoints), {
+        padding: [36, 36],
+        maxZoom: 12,
+      });
+    }
+    map.invalidateSize();
+  }, [suppliers, hazards, requests, vehicles, dispatches]);
+
   return (
     <section
       aria-label="Live Tactical Hazard and Safe Route Map"
@@ -48,7 +206,7 @@ export function TacticalMap({
             Tactical Corridor &amp; Hazard Avoidance Map
           </h2>
           <p className="mt-1 text-xs text-[#525252] sm:text-sm">
-            Real-time view of regional suppliers, active flood zones, rescue fleet, and AI-routed safe corridors.
+            Interactive map of regional suppliers, active flood zones, rescue fleet, and AI-routed safe corridors.
           </p>
         </div>
 
@@ -57,156 +215,23 @@ export function TacticalMap({
             <span className="h-2.5 w-2.5 rounded-full bg-[#d9534f]" aria-hidden="true" /> Flood/Hazard
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#3d8b6e]" aria-hidden="true" /> Supplier
+            <span className="h-2.5 w-2.5 rounded-full bg-[#3d8b6e]" aria-hidden="true" /> Supplier / Delivered
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#d99b26]" aria-hidden="true" /> Relief Zone
+            <span className="h-2.5 w-2.5 rounded-full bg-[#d99b26]" aria-hidden="true" /> Pending Zone
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#7993a0]" aria-hidden="true" /> Safe Route
+            <span className="h-2.5 w-2.5 rounded-full bg-[#0d0d0c]" aria-hidden="true" /> Safe Route
           </span>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-[#0d0d0c]/12 bg-[#0d0d0c]">
-        <svg
-          viewBox="0 0 800 400"
-          role="img"
-          aria-label="Regional emergency supply map showing hazard zones and safe delivery routes"
-          className="h-72 w-full sm:h-80 lg:h-96"
-        >
-          <defs>
-            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path
-                d="M 40 0 L 0 0 0 40"
-                fill="none"
-                stroke="rgba(255,255,255,0.06)"
-                strokeWidth="1"
-              />
-            </pattern>
-          </defs>
-          <rect width="800" height="400" fill="url(#grid)" />
-
-          {/* Active Hazard Zones */}
-          {hazards.map((h) => {
-            const [cx, cy] = project(h.lat, h.lng);
-            const r = Math.max(22, h.radius_km * 14);
-            return (
-              <g key={h.id}>
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={r}
-                  fill="rgba(217, 83, 79, 0.16)"
-                  stroke="#d9534f"
-                  strokeWidth="1.75"
-                  strokeDasharray="5 4"
-                  className="elq-hazard-pulse"
-                />
-                <text
-                  x={cx}
-                  y={cy - r - 6}
-                  textAnchor="middle"
-                  fill="#f3b6b4"
-                  fontSize="11"
-                  fontWeight="500"
-                >
-                  {h.name} ({h.radius_km} km)
-                </text>
-              </g>
-            );
-          })}
-
-          {/* AI Safe Routes */}
-          {dispatches.map((d) => {
-            const pts = d.route_waypoints
-              .map(([lat, lng]) => project(lat, lng).join(","))
-              .join(" ");
-            return (
-              <g key={d.id}>
-                <polyline
-                  points={pts}
-                  fill="none"
-                  stroke={d.hazard_avoided ? "#e0f07d" : "#7993a0"}
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="elq-route-animated"
-                />
-              </g>
-            );
-          })}
-
-          {/* Suppliers */}
-          {suppliers.map((s) => {
-            const [x, y] = project(s.lat, s.lng);
-            return (
-              <g key={s.id}>
-                <rect
-                  x={x - 5.5}
-                  y={y - 5.5}
-                  width="11"
-                  height="11"
-                  rx="2.5"
-                  fill="#3d8b6e"
-                  stroke="#f5f5f5"
-                  strokeWidth="1.5"
-                />
-                <text
-                  x={x}
-                  y={y + 18}
-                  textAnchor="middle"
-                  fill="#b8ddd0"
-                  fontSize="10"
-                >
-                  {s.city} ({s.supply_type})
-                </text>
-              </g>
-            );
-          })}
-
-          {/* Relief Requests */}
-          {requests.map((r) => {
-            const [x, y] = project(r.lat, r.lng);
-            return (
-              <g key={r.id}>
-                <circle
-                  cx={x}
-                  cy={y}
-                  r="6.5"
-                  fill={r.status === "dispatched" ? "#7993a0" : "#d99b26"}
-                  stroke="#ffffff"
-                  strokeWidth="1.75"
-                />
-                <text
-                  x={x}
-                  y={y - 12}
-                  textAnchor="middle"
-                  fill="#f5e1b8"
-                  fontSize="10"
-                  fontWeight="500"
-                >
-                  {r.zone_name}
-                </text>
-              </g>
-            );
-          })}
-
-          {/* Vehicles */}
-          {vehicles.map((v) => {
-            const [x, y] = project(v.current_lat, v.current_lng);
-            return (
-              <circle
-                key={v.id}
-                cx={x}
-                cy={y}
-                r="3.8"
-                fill={v.status === "available" ? "#f5f5f5" : "#e0f07d"}
-              />
-            );
-          })}
-        </svg>
-      </div>
+      <div
+        ref={containerRef}
+        role="region"
+        aria-label="Interactive relief map showing suppliers, hazard circles, and detour routes"
+        className="relative z-0 h-[360px] w-full overflow-hidden rounded-xl border border-[#0d0d0c]/12 bg-[#ebebea] sm:h-[430px]"
+      />
     </section>
   );
 }

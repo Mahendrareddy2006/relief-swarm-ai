@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Menu, X } from "lucide-react";
 import { swarmApi } from "../api/client";
 import { InteractiveMatrix } from "./InteractiveMatrix";
 import {
   ArrowSwap,
   MagneticWrap,
   Reveal,
+  ScrollParallax,
   ScrubbedHeading,
+  SlideIn,
   SlotRollText,
 } from "./MotionPrimitives";
 
@@ -140,6 +142,8 @@ const DISPATCH_STORIES = [
 
 export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
   const [selectedStage, setSelectedStage] = useState(0);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [slidePaused, setSlidePaused] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolledPastHero, setScrolledPastHero] = useState(false);
   const [ticker, setTicker] = useState<TelemetryTicker>({
@@ -148,8 +152,14 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
     live: false,
   });
 
-  const dragRef = useRef<HTMLDivElement | null>(null);
-  const dragState = useRef({ active: false, startX: 0, scrollLeft: 0 });
+  useEffect(() => {
+    if (slidePaused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      setActiveSlide((s) => (s + 1) % DISPATCH_STORIES.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [slidePaused]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -196,27 +206,6 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
       mounted = false;
     };
   }, []);
-
-  const handleDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = dragRef.current;
-    if (!el) return;
-    dragState.current = {
-      active: true,
-      startX: e.pageX - el.offsetLeft,
-      scrollLeft: el.scrollLeft,
-    };
-  };
-
-  const handleDragMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = dragRef.current;
-    if (!el || !dragState.current.active) return;
-    const x = e.pageX - el.offsetLeft;
-    el.scrollLeft = dragState.current.scrollLeft - (x - dragState.current.startX) * 1.25;
-  };
-
-  const handleDragEnd = () => {
-    dragState.current.active = false;
-  };
 
   const activeStage = AGENT_STAGES[selectedStage];
 
@@ -471,31 +460,29 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
         <section
           id="mandate"
           aria-label="Swarm mandate"
-          className="bg-[#f5f5f5] py-20 text-[#0d0d0c] md:py-36"
+          className="overflow-x-clip bg-[#f5f5f5] py-20 text-[#0d0d0c] md:py-36"
         >
           <div className="elq-container">
-            <Reveal>
-              <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-12">
-                <div className="md:col-span-4">
-                  <p className="elq-eyebrow">Why it matters</p>
-                  <p className="mt-3 text-sm text-[#525252]">
-                    PS 02 · Disaster Logistics Coordination
-                  </p>
-                </div>
-                <div className="md:col-span-8">
-                  <ScrubbedHeading
-                    text="In active flood and storm zones, dispatch blind spots cost lives."
-                    className="text-3xl font-medium leading-[1.15] tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl lg:text-[3.25rem]"
-                  />
-                  <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#525252] sm:text-lg">
-                    ReliefSwarm replaces fragmented spreadsheets and manual routing with one
-                    auditable swarm loop: scanning real-time environmental risk, pairing
-                    closest verified depots, computing safe detour corridors, and logging
-                    every decision with Gemini 2.5 Flash.
-                  </p>
-                </div>
-              </div>
-            </Reveal>
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-12">
+              <SlideIn direction="left" className="md:col-span-4">
+                <p className="elq-eyebrow">Why it matters</p>
+                <p className="mt-3 text-sm text-[#525252]">
+                  PS 02 · Disaster Logistics Coordination
+                </p>
+              </SlideIn>
+              <SlideIn direction="right" delayMs={100} className="md:col-span-8">
+                <ScrubbedHeading
+                  text="In active flood and storm zones, dispatch blind spots cost lives."
+                  className="text-3xl font-medium leading-[1.15] tracking-[-0.03em] text-[#0d0d0c] sm:text-4xl lg:text-[3.25rem]"
+                />
+                <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#525252] sm:text-lg">
+                  ReliefSwarm replaces fragmented spreadsheets and manual routing with one
+                  auditable swarm loop: scanning real-time environmental risk, pairing
+                  closest verified depots, computing safe detour corridors, and logging
+                  every decision with Gemini 2.5 Flash.
+                </p>
+              </SlideIn>
+            </div>
           </div>
         </section>
 
@@ -503,10 +490,10 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
         <section
           id="capabilities"
           aria-label="Swarm agent capabilities"
-          className="elq-horizon-bridge py-20 text-[#0d0d0c] md:py-32"
+          className="elq-horizon-bridge overflow-x-clip py-20 text-[#0d0d0c] md:py-32"
         >
           <div className="elq-container">
-            <Reveal>
+            <SlideIn direction="up">
               <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
                 <div>
                   <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#0d0d0c]/70">
@@ -522,38 +509,40 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
                   hazard-free relief dispatches.
                 </p>
               </div>
+            </SlideIn>
 
-              <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-                <div className="elq-list border-b border-[#0d0d0c]/15 lg:col-span-7">
-                  {AGENT_STAGES.map((stage, idx) => {
-                    const active = idx === selectedStage;
-                    return (
-                      <button
-                        key={stage.code}
-                        type="button"
-                        onClick={() => setSelectedStage(idx)}
-                        onMouseEnter={() => setSelectedStage(idx)}
-                        aria-pressed={active}
-                        className="elq-row flex w-full items-center justify-between gap-4 border-t border-[#0d0d0c]/15 py-6 text-left"
-                      >
-                        <div className="flex items-baseline gap-5">
-                          <span className="font-mono text-xs text-[#737373]">
-                            {stage.code}
-                          </span>
-                          <span className="elq-row-title text-2xl font-medium tracking-[-0.025em] sm:text-3xl">
-                            {stage.name}
-                          </span>
-                        </div>
-                        <span className="hidden font-mono text-xs uppercase tracking-wider text-[#525252] sm:inline">
-                          {stage.tag}
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
+              <SlideIn direction="left" delayMs={80} className="elq-list border-b border-[#0d0d0c]/15 lg:col-span-7">
+                {AGENT_STAGES.map((stage, idx) => {
+                  const active = idx === selectedStage;
+                  return (
+                    <button
+                      key={stage.code}
+                      type="button"
+                      onClick={() => setSelectedStage(idx)}
+                      onMouseEnter={() => setSelectedStage(idx)}
+                      aria-pressed={active}
+                      className="elq-row flex w-full items-center justify-between gap-4 border-t border-[#0d0d0c]/15 py-6 text-left"
+                    >
+                      <div className="flex items-baseline gap-5">
+                        <span className="font-mono text-xs text-[#737373]">
+                          {stage.code}
                         </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                        <span className="elq-row-title text-2xl font-medium tracking-[-0.025em] sm:text-3xl">
+                          {stage.name}
+                        </span>
+                      </div>
+                      <span className="hidden font-mono text-xs uppercase tracking-wider text-[#525252] sm:inline">
+                        {stage.tag}
+                      </span>
+                    </button>
+                  );
+                })}
+              </SlideIn>
 
-                {/* Live Protocol Inspector Card */}
-                <div className="lg:col-span-5">
+              {/* Live Protocol Inspector Card with Scroll Parallax */}
+              <SlideIn direction="right" delayMs={160} className="lg:col-span-5">
+                <ScrollParallax speedY={-18}>
                   <div
                     key={activeStage.code}
                     className="elq-card elq-tab-panel flex h-full flex-col justify-between p-7 sm:p-8"
@@ -592,20 +581,20 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
                       </button>
                     </div>
                   </div>
-                </div>
-              </div>
-            </Reveal>
+                </ScrollParallax>
+              </SlideIn>
+            </div>
           </div>
         </section>
 
-        {/* Section 4: Selected Architecture Proof Grid + Drag-to-Scroll Dispatch Track */}
+        {/* Section 4: Staggered Slide-In Architecture Proof Grid + Animated Slide Deck */}
         <section
           id="architecture"
           aria-label="Operational architecture"
-          className="bg-[#f5f5f5] py-20 text-[#0d0d0c] md:py-32"
+          className="overflow-x-clip bg-[#f5f5f5] py-20 text-[#0d0d0c] md:py-32"
         >
           <div className="elq-container">
-            <Reveal>
+            <SlideIn direction="up">
               <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <p className="elq-eyebrow">System architecture</p>
@@ -625,13 +614,16 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
                   </button>
                 </MagneticWrap>
               </div>
+            </SlideIn>
 
-              <div className="elq-field grid grid-cols-1 gap-5 sm:grid-cols-2">
-                {PROOF_CARDS.map((card) => (
-                  <article
-                    key={card.title}
-                    className="elq-tile elq-card flex flex-col justify-between p-7 sm:p-9"
-                  >
+            <div className="elq-field grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {PROOF_CARDS.map((card, idx) => (
+                <SlideIn
+                  key={card.title}
+                  direction={idx % 2 === 0 ? "left" : "right"}
+                  delayMs={idx * 95}
+                >
+                  <article className="elq-tile elq-card flex h-full flex-col justify-between p-7 sm:p-9">
                     <div className="flex items-baseline justify-between border-b border-[#0d0d0c]/10 pb-5">
                       <div className="flex items-baseline gap-2.5">
                         <span className="text-4xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-5xl">
@@ -652,45 +644,93 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
                       </p>
                     </div>
                   </article>
-                ))}
-              </div>
-            </Reveal>
-
-            {/* Horizontal Drag-to-Scroll Dispatch Track (inspired by Eloqwnt Testimonials track) */}
-            <div className="mt-16">
-              <div className="mb-5 flex items-center justify-between">
-                <p className="elq-eyebrow">Field Dispatch Highlights</p>
-                <span className="text-xs text-[#737373]">Drag or scroll horizontally →</span>
-              </div>
-              <div
-                ref={dragRef}
-                onPointerDown={handleDragStart}
-                onPointerMove={handleDragMove}
-                onPointerUp={handleDragEnd}
-                onPointerLeave={handleDragEnd}
-                className="scrollbar-none flex cursor-grab gap-4 overflow-x-auto pb-2 active:cursor-grabbing select-none"
-              >
-                {DISPATCH_STORIES.map((story) => (
-                  <article
-                    key={story.tag}
-                    className="elq-card min-w-[280px] max-w-[340px] shrink-0 p-6 sm:min-w-[330px]"
-                  >
-                    <div className="flex items-center justify-between border-b border-[#0d0d0c]/10 pb-3">
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#737373]">
-                        {story.tag}
-                      </span>
-                      <span className="rounded-full bg-[#f5f5f5] px-2.5 py-0.5 text-xs font-medium text-[#0d0d0c]">
-                        {story.metric}
-                      </span>
-                    </div>
-                    <p className="mt-4 text-sm leading-relaxed text-[#0d0d0c]">
-                      &ldquo;{story.quote}&rdquo;
-                    </p>
-                    <p className="mt-4 text-xs font-medium text-[#737373]">{story.author}</p>
-                  </article>
-                ))}
-              </div>
+                </SlideIn>
+              ))}
             </div>
+
+            {/* Animated Interactive Slide Deck (Field Dispatch Highlights) */}
+            <SlideIn direction="scale" delayMs={120} className="mt-16">
+              <div
+                onMouseEnter={() => setSlidePaused(true)}
+                onMouseLeave={() => setSlidePaused(false)}
+                className="rounded-2xl border border-[#0d0d0c]/10 bg-white p-6 sm:p-9"
+              >
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#0d0d0c]/10 pb-4">
+                  <div>
+                    <p className="elq-eyebrow">Field Dispatch Slides</p>
+                    <p className="mt-1 font-mono text-xs text-[#737373]">
+                      0{activeSlide + 1} / 0{DISPATCH_STORIES.length} · Auto-advancing showcase
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveSlide(
+                          (s) => (s - 1 + DISPATCH_STORIES.length) % DISPATCH_STORIES.length
+                        )
+                      }
+                      aria-label="Previous slide"
+                      className="rounded-full border border-[#0d0d0c]/20 p-2 text-[#0d0d0c] transition-colors hover:border-[#0d0d0c] hover:bg-[#f5f5f5]"
+                    >
+                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveSlide((s) => (s + 1) % DISPATCH_STORIES.length)
+                      }
+                      aria-label="Next slide"
+                      className="rounded-full border border-[#0d0d0c]/20 p-2 text-[#0d0d0c] transition-colors hover:border-[#0d0d0c] hover:bg-[#f5f5f5]"
+                    >
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="overflow-hidden">
+                  <div
+                    className="flex transition-transform duration-700 ease-editorial"
+                    style={{ transform: `translate3d(-${activeSlide * 100}%, 0, 0)` }}
+                  >
+                    {DISPATCH_STORIES.map((story) => (
+                      <article key={story.tag} className="w-full shrink-0 pr-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <span className="font-mono text-xs uppercase tracking-widest text-[#737373]">
+                            {story.tag}
+                          </span>
+                          <span className="rounded-full bg-[#0d0d0c] px-3.5 py-1 text-xs font-medium text-white">
+                            {story.metric}
+                          </span>
+                        </div>
+                        <p className="mt-5 max-w-3xl text-2xl font-medium leading-[1.25] tracking-[-0.025em] text-[#0d0d0c] sm:text-3xl">
+                          &ldquo;{story.quote}&rdquo;
+                        </p>
+                        <p className="mt-5 text-xs font-medium uppercase tracking-wider text-[#737373]">
+                          — {story.author}
+                        </p>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-6 flex gap-2">
+                  {DISPATCH_STORIES.map((story, idx) => (
+                    <button
+                      key={story.tag}
+                      type="button"
+                      onClick={() => setActiveSlide(idx)}
+                      aria-label={`Show slide ${idx + 1}: ${story.tag}`}
+                      className={`h-1.5 rounded-full transition-all duration-500 ${
+                        idx === activeSlide
+                          ? "w-10 bg-[#0d0d0c]"
+                          : "w-3 bg-[#0d0d0c]/20 hover:bg-[#0d0d0c]/45"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </SlideIn>
           </div>
         </section>
 
@@ -701,76 +741,74 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
           className="dark-surface relative overflow-hidden bg-[#0d0d0c] py-24 text-white md:py-36"
         >
           <div className="elq-container relative z-10">
-            <Reveal>
-              <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-                <div className="lg:col-span-7">
-                  <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#a2a4a6]">
-                    Swarm Method
-                  </p>
-                  <ScrubbedHeading
-                    dark
-                    text="Turning live hazard telemetry into verified delivery routes."
-                    className="mt-4 text-3xl font-medium leading-[1.12] tracking-[-0.03em] text-white sm:text-5xl"
-                  />
-                  <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#a2a4a6] sm:text-lg">
-                    Every relief request passes through four deterministic and AI-assisted
-                    verification stages before inventory is deducted or a vehicle is dispatched.
-                  </p>
+            <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+              <SlideIn direction="left" className="lg:col-span-7">
+                <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#a2a4a6]">
+                  Swarm Method
+                </p>
+                <ScrubbedHeading
+                  dark
+                  text="Turning live hazard telemetry into verified delivery routes."
+                  className="mt-4 text-3xl font-medium leading-[1.12] tracking-[-0.03em] text-white sm:text-5xl"
+                />
+                <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#a2a4a6] sm:text-lg">
+                  Every relief request passes through four deterministic and AI-assisted
+                  verification stages before inventory is deducted or a vehicle is dispatched.
+                </p>
+              </SlideIn>
+
+              <SlideIn direction="right" delayMs={120} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 lg:col-span-5">
+                <div className="mb-3 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#a2a4a6]">
+                  <span>Corridor Sensor Grid</span>
+                  <span className="text-[#e0f07d]">Hover to probe</span>
                 </div>
+                <InteractiveMatrix />
+              </SlideIn>
+            </div>
 
-                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 lg:col-span-5">
-                  <div className="mb-3 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#a2a4a6]">
-                    <span>Corridor Sensor Grid</span>
-                    <span className="text-[#e0f07d]">Hover to probe</span>
-                  </div>
-                  <InteractiveMatrix />
-                </div>
-              </div>
+            <div className="mt-14 grid grid-cols-1 gap-8 border-t border-white/15 pt-10 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  step: "01",
+                  title: "Sense",
+                  body: "Open-Meteo weather + USGS seismic feeds + operator hazard reports.",
+                },
+                {
+                  step: "02",
+                  title: "Allocate",
+                  body: "Rank suppliers by proximity-to-reliability ratio and available units.",
+                },
+                {
+                  step: "03",
+                  title: "Detour",
+                  body: "Avoid active flood radii with perpendicular waypoint offsets.",
+                },
+                {
+                  step: "04",
+                  title: "Dispatch",
+                  body: "Commit atomic stock updates, Gemini rationale, and audit logs.",
+                },
+              ].map((item, idx) => (
+                <SlideIn key={item.step} direction="up" delayMs={idx * 90}>
+                  <span className="font-mono text-xs text-[#7993a0]">{item.step}</span>
+                  <h3 className="mt-2 text-lg font-medium text-white">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#a2a4a6]">{item.body}</p>
+                </SlideIn>
+              ))}
+            </div>
 
-              <div className="mt-14 grid grid-cols-1 gap-8 border-t border-white/15 pt-10 sm:grid-cols-2 lg:grid-cols-4">
-                {[
-                  {
-                    step: "01",
-                    title: "Sense",
-                    body: "Open-Meteo weather + USGS seismic feeds + operator hazard reports.",
-                  },
-                  {
-                    step: "02",
-                    title: "Allocate",
-                    body: "Rank suppliers by proximity-to-reliability ratio and available units.",
-                  },
-                  {
-                    step: "03",
-                    title: "Detour",
-                    body: "Avoid active flood radii with perpendicular waypoint offsets.",
-                  },
-                  {
-                    step: "04",
-                    title: "Dispatch",
-                    body: "Commit atomic stock updates, Gemini rationale, and audit logs.",
-                  },
-                ].map((item) => (
-                  <div key={item.step}>
-                    <span className="font-mono text-xs text-[#7993a0]">{item.step}</span>
-                    <h3 className="mt-2 text-lg font-medium text-white">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#a2a4a6]">{item.body}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-12">
-                <MagneticWrap strength={6}>
-                  <button
-                    type="button"
-                    onClick={() => onOpenAuth("login")}
-                    className="elq-btn-light group"
-                  >
-                    <SlotRollText text="Launch Command Center" />
-                    <ArrowSwap />
-                  </button>
-                </MagneticWrap>
-              </div>
-            </Reveal>
+            <SlideIn direction="up" delayMs={180} className="mt-12">
+              <MagneticWrap strength={6}>
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth("login")}
+                  className="elq-btn-light group"
+                >
+                  <SlotRollText text="Launch Command Center" />
+                  <ArrowSwap />
+                </button>
+              </MagneticWrap>
+            </SlideIn>
           </div>
         </section>
 
@@ -778,10 +816,10 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
         <section
           id="access"
           aria-label="Operator access options"
-          className="bg-[#f5f5f5] py-20 text-[#0d0d0c] md:py-32"
+          className="overflow-x-clip bg-[#f5f5f5] py-20 text-[#0d0d0c] md:py-32"
         >
           <div className="elq-container">
-            <Reveal>
+            <SlideIn direction="up">
               <div className="mb-12 max-w-2xl">
                 <p className="elq-eyebrow">Operator access</p>
                 <ScrubbedHeading
@@ -789,13 +827,15 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
                   className="mt-3 text-3xl font-medium tracking-[-0.03em] text-[#0d0d0c] sm:text-5xl"
                 />
                 <p className="mt-4 text-base text-[#525252]">
-                  Authenticate via Supabase Email &amp; Password to unlock the tactical map,
+                  Authenticate via Supabase Email &amp; Password to unlock the interactive map,
                   your operator profile, live telemetry, and role-gated dispatch controls.
                 </p>
               </div>
+            </SlideIn>
 
-              <div className="elq-field grid grid-cols-1 gap-6 md:grid-cols-2">
-                <div className="elq-tile elq-card flex flex-col justify-between p-8 sm:p-10">
+            <div className="elq-field grid grid-cols-1 gap-6 md:grid-cols-2">
+              <SlideIn direction="left" delayMs={80}>
+                <div className="elq-tile elq-card flex h-full flex-col justify-between p-8 sm:p-10">
                   <div>
                     <span className="font-mono text-xs uppercase tracking-widest text-[#737373]">
                       Existing Operator
@@ -821,8 +861,10 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
                     </MagneticWrap>
                   </div>
                 </div>
+              </SlideIn>
 
-                <div className="elq-tile elq-card flex flex-col justify-between bg-[#ebebea]/60 p-8 sm:p-10">
+              <SlideIn direction="right" delayMs={160}>
+                <div className="elq-tile elq-card flex h-full flex-col justify-between bg-[#ebebea]/60 p-8 sm:p-10">
                   <div>
                     <span className="font-mono text-xs uppercase tracking-widest text-[#737373]">
                       New Deployment Team
@@ -848,8 +890,8 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
                     </MagneticWrap>
                   </div>
                 </div>
-              </div>
-            </Reveal>
+              </SlideIn>
+            </div>
           </div>
         </section>
 
@@ -858,25 +900,27 @@ export function LandingPage({ onOpenAuth, configError }: LandingPageProps) {
           aria-label="Closing call to action"
           className="border-t border-[#0d0d0c]/10 bg-[#f5f5f5] py-20 text-[#0d0d0c] md:py-28"
         >
-          <div className="elq-container flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
-            <div className="max-w-2xl">
-              <p className="elq-eyebrow">Ready to coordinate</p>
-              <ScrubbedHeading
-                text="Every convoy accounted for before it rolls."
-                className="mt-3 text-3xl font-medium leading-[1.12] tracking-[-0.03em] text-[#0d0d0c] sm:text-5xl"
-              />
+          <Reveal>
+            <div className="elq-container flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
+              <div className="max-w-2xl">
+                <p className="elq-eyebrow">Ready to coordinate</p>
+                <ScrubbedHeading
+                  text="Every convoy accounted for before it rolls."
+                  className="mt-3 text-3xl font-medium leading-[1.12] tracking-[-0.03em] text-[#0d0d0c] sm:text-5xl"
+                />
+              </div>
+              <MagneticWrap strength={6}>
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth("login")}
+                  className="elq-btn-dark group"
+                >
+                  <SlotRollText text="Enter Command Center" />
+                  <ArrowSwap />
+                </button>
+              </MagneticWrap>
             </div>
-            <MagneticWrap strength={6}>
-              <button
-                type="button"
-                onClick={() => onOpenAuth("login")}
-                className="elq-btn-dark group"
-              >
-                <SlotRollText text="Enter Command Center" />
-                <ArrowSwap />
-              </button>
-            </MagneticWrap>
-          </div>
+          </Reveal>
         </section>
       </main>
 

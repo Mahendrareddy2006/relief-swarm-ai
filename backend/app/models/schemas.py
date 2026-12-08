@@ -90,6 +90,10 @@ class ReliefRequestRecord(ReliefRequestCreate):
     )
 
 
+class ReliefRequestStatusUpdate(BaseModel):
+    status: RequestStatus
+
+
 class SupplierRecord(BaseModel):
     id: str
     name: str

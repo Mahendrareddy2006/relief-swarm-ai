@@ -84,3 +84,44 @@ class TestSwarmOperations(unittest.TestCase):
         )
         self.assertEqual(restock.status_code, 200)
         self.assertEqual(restock.json()["available_units"], 6500)
+
+    def test_update_request_status_and_delete_request(self) -> None:
+        # Dispatch seeded requests first
+        coord = self.client.post("/api/swarm/coordinate", headers=self.headers)
+        self.assertEqual(coord.status_code, 200)
+        orders = coord.json()
+        self.assertGreaterEqual(len(orders), 1)
+        req_id = orders[0]["request_id"]
+
+        # Authority updates request status directly to delivered
+        patch_res = self.client.patch(
+            f"/api/requests/{req_id}/status",
+            headers=self.headers,
+            json={"status": "delivered"},
+        )
+        self.assertEqual(patch_res.status_code, 200)
+        self.assertEqual(patch_res.json()["status"], "delivered")
+
+        dash = self.client.get("/api/dashboard").json()
+        linked_dispatch = next(d for d in dash["dispatches"] if d["request_id"] == req_id)
+        self.assertEqual(linked_dispatch["status"], "delivered")
+
+        # Authority deletes request and frees linked vehicle/dispatches
+        del_res = self.client.delete(f"/api/requests/{req_id}", headers=self.headers)
+        self.assertEqual(del_res.status_code, 200)
+        self.assertEqual(del_res.json()["status"], "deleted")
+
+        dash_after = self.client.get("/api/dashboard").json()
+        self.assertFalse(any(r["id"] == req_id for r in dash_after["requests"]))
+        self.assertFalse(any(d["request_id"] == req_id for d in dash_after["dispatches"]))
+
+        # Viewer role cannot update or delete requests
+        viewer_login = self.client.post(
+            "/api/auth/login",
+            json={"email": "viewer@relief.org", "password": "view123"},
+        )
+        viewer_hdrs = {"Authorization": f"Bearer {viewer_login.json()['access_token']}"}
+        self.assertEqual(
+            self.client.delete(f"/api/requests/{req_id}", headers=viewer_hdrs).status_code,
+            403,
+        )

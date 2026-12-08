@@ -320,6 +320,68 @@ class SwarmDatabase:
         with self._conn() as conn:
             conn.execute("UPDATE relief_requests SET status = ? WHERE id = ?", (status.value, request_id))
 
+    def update_request_status_and_sync(
+        self, request_id: str, new_status: RequestStatus
+    ) -> Optional[ReliefRequestRecord]:
+        """Update request status and synchronize linked dispatches and vehicles atomically."""
+        with self._conn() as conn:
+            row = conn.execute(
+                "SELECT * FROM relief_requests WHERE id = ?", (request_id,)
+            ).fetchone()
+            if not row:
+                return None
+
+            conn.execute(
+                "UPDATE relief_requests SET status = ? WHERE id = ?",
+                (new_status.value, request_id),
+            )
+            if new_status == RequestStatus.DELIVERED:
+                linked = conn.execute(
+                    "SELECT vehicle_id FROM dispatches WHERE request_id = ?",
+                    (request_id,),
+                ).fetchall()
+                conn.execute(
+                    "UPDATE dispatches SET status = 'delivered' WHERE request_id = ?",
+                    (request_id,),
+                )
+                for item in linked:
+                    conn.execute(
+                        "UPDATE vehicles SET status = 'available' WHERE id = ?",
+                        (item["vehicle_id"],),
+                    )
+            elif new_status == RequestStatus.DISPATCHED:
+                conn.execute(
+                    "UPDATE dispatches SET status = 'en_route' WHERE request_id = ?",
+                    (request_id,),
+                )
+
+            updated = conn.execute(
+                "SELECT * FROM relief_requests WHERE id = ?", (request_id,)
+            ).fetchone()
+            return ReliefRequestRecord(**dict(updated))
+
+    def delete_request(self, request_id: str) -> Optional[ReliefRequestRecord]:
+        """Delete a relief request, clean up linked dispatches, and release assigned vehicles."""
+        with self._conn() as conn:
+            row = conn.execute(
+                "SELECT * FROM relief_requests WHERE id = ?", (request_id,)
+            ).fetchone()
+            if not row:
+                return None
+
+            linked = conn.execute(
+                "SELECT vehicle_id FROM dispatches WHERE request_id = ?",
+                (request_id,),
+            ).fetchall()
+            for item in linked:
+                conn.execute(
+                    "UPDATE vehicles SET status = 'available' WHERE id = ?",
+                    (item["vehicle_id"],),
+                )
+            conn.execute("DELETE FROM dispatches WHERE request_id = ?", (request_id,))
+            conn.execute("DELETE FROM relief_requests WHERE id = ?", (request_id,))
+            return ReliefRequestRecord(**dict(row))
+
     # --- Dispatches ---
     def list_dispatches(self) -> List[DispatchOrderRecord]:
         with self._conn() as conn:

@@ -110,6 +110,34 @@ export const swarmApi = {
       body: JSON.stringify(payload),
     }),
 
+  updateRequestStatus: (
+    requestId: string,
+    status: "pending" | "dispatched" | "delivered"
+  ) =>
+    requestJson<ReliefRequestRecord>(
+      `/api/requests/${encodeURIComponent(requestId)}/status`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      }
+    ),
+
+  deleteRequest: (requestId: string) =>
+    requestJson<{ status: string; request_id: string }>(
+      `/api/requests/${encodeURIComponent(requestId)}`,
+      {
+        method: "DELETE",
+      }
+    ),
+
+  markDelivered: (dispatchId: string) =>
+    requestJson<{ status: string; dispatch_id: string }>(
+      `/api/dispatches/${encodeURIComponent(dispatchId)}/deliver`,
+      {
+        method: "POST",
+      }
+    ),
+
   coordinateSwarm: () =>
     requestJson<DispatchOrderRecord[]>("/api/swarm/coordinate", {
       method: "POST",

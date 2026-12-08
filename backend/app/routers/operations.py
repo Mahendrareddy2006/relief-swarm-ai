@@ -14,6 +14,7 @@ from app.models.schemas import (
     HazardZoneRecord,
     ReliefRequestCreate,
     ReliefRequestRecord,
+    ReliefRequestStatusUpdate,
     RequestStatus,
     SupplierRecord,
     SupplierRestock,
@@ -160,6 +161,47 @@ def create_relief_request(
         f"{payload.severity.value.upper()} request for {payload.quantity_units} {payload.supply_type.value} at {payload.zone_name}.",
     )
     return record
+
+
+@router.patch("/requests/{request_id}/status", response_model=ReliefRequestRecord)
+def update_relief_request_status(
+    request_id: str,
+    payload: ReliefRequestStatusUpdate,
+    user: Dict[str, str] = Depends(require_roles("coordinator", "dispatcher")),
+) -> ReliefRequestRecord:
+    """Update relief request status and sync linked dispatch/vehicle state (coordinator/dispatcher only)."""
+    db = get_db()
+    updated = db.update_request_status_and_sync(request_id, payload.status)
+    if updated is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Relief request not found."
+        )
+    db.log_agent(
+        "Dispatch & Coordination Agent",
+        "STATUS_UPDATED",
+        f"Request '{updated.zone_name}' marked {payload.status.value} by {user['email']}.",
+    )
+    return updated
+
+
+@router.delete("/requests/{request_id}")
+def delete_relief_request(
+    request_id: str,
+    user: Dict[str, str] = Depends(require_roles("coordinator", "dispatcher")),
+) -> dict:
+    """Delete a relief request, remove linked dispatches, and free assigned vehicles."""
+    db = get_db()
+    removed = db.delete_request(request_id)
+    if removed is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Relief request not found."
+        )
+    db.log_agent(
+        "Emergency Intake",
+        "REQUEST_DELETED",
+        f"Removed request '{removed.zone_name}' ({removed.id}) by {user['email']}.",
+    )
+    return {"status": "deleted", "request_id": request_id}
 
 
 @router.post("/swarm/coordinate", response_model=List[DispatchOrderRecord])

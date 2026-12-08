@@ -95,9 +95,8 @@ export function ScrubbedHeading({
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 900;
-      // 0 when top enters 92% of viewport, 1 when top reaches 45% of viewport
-      const raw = (vh * 0.92 - rect.top) / (vh * 0.47);
-      setProgress(Math.max(0.15, Math.min(1, raw)));
+      const raw = (vh * 0.92 - rect.top) / (vh * 0.45);
+      setProgress(Math.max(0.18, Math.min(1, raw)));
     };
 
     const onScroll = () => {
@@ -140,12 +139,16 @@ export function ScrubbedHeading({
   );
 }
 
-/** IntersectionObserver reveal wrapper for section blocks. */
-export function Reveal({
+/** Directional scroll-triggered slide entrance for cards and sections. */
+export function SlideIn({
   children,
+  direction = "up",
+  delayMs = 0,
   className = "",
 }: {
   children: ReactNode;
+  direction?: "up" | "left" | "right" | "scale";
+  delayMs?: number;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -153,10 +156,15 @@ export function Reveal({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
+    if (
+      !el ||
+      typeof IntersectionObserver === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       setVisible(true);
       return;
     }
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -164,20 +172,106 @@ export function Reveal({
           observer.disconnect();
         }
       },
-      { threshold: 0.08 }
+      { threshold: 0.12, rootMargin: "0px 0px -36px 0px" }
     );
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
+  const hiddenTransform =
+    direction === "left"
+      ? "translate3d(-44px, 0, 0)"
+      : direction === "right"
+      ? "translate3d(44px, 0, 0)"
+      : direction === "scale"
+      ? "translate3d(0, 28px, 0) scale(0.95)"
+      : "translate3d(0, 44px, 0)";
+
   return (
     <div
       ref={ref}
-      className={`elq-reveal ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-7 opacity-0"
-      } ${className}`}
+      className={className}
+      style={{
+        opacity: visible ? 1 : 0,
+        transform: visible ? "translate3d(0, 0, 0) scale(1)" : hiddenTransform,
+        transition: `opacity 820ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms, transform 820ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms`,
+        willChange: "opacity, transform",
+      }}
     >
       {children}
     </div>
+  );
+}
+
+/** Scroll-scrubbed horizontal/vertical slide offset relative to viewport scroll. */
+export function ScrollParallax({
+  children,
+  speedY = 24,
+  speedX = 0,
+  className = "",
+}: {
+  children: ReactNode;
+  speedY?: number;
+  speedX?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [delta, setDelta] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = ref.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      // -1 when below viewport, 0 at center, +1 above viewport
+      const centered = ((vh * 0.5 - (rect.top + rect.height * 0.5)) / vh) * 1.4;
+      const clamped = Math.max(-1, Math.min(1, centered));
+      setDelta({ x: clamped * speedX, y: clamped * speedY });
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [speedX, speedY]);
+
+  return (
+    <div
+      ref={ref}
+      className={className}
+      style={{
+        transform: `translate3d(${delta.x.toFixed(1)}px, ${delta.y.toFixed(1)}px, 0)`,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** Backwards-compatible alias for SlideIn up. */
+export function Reveal({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <SlideIn direction="up" className={className}>
+      {children}
+    </SlideIn>
   );
 }
